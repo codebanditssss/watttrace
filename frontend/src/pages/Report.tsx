@@ -83,11 +83,12 @@ export default function Report() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] min-w-0 px-5 pt-10 pb-32 sm:px-6">
+    <main className="report-spread">
+      <aside>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="section-label">Baseline overview</p>
-          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-tight text-slate-900">Consumption report</h1>
+          <h1>Consumption <em className="display">report.</em></h1>
           <p className="mt-2 max-w-full text-sm break-words text-slate-600">{upload.plant.name} · {fmtDate(upload.period.start)} – {fmtDate(upload.period.end)} · {state} tariff</p>
         </div>
         <div className="max-w-full">
@@ -99,7 +100,7 @@ export default function Report() {
         </div>
       </header>
       {downloadError ? <p role="alert" className="mt-3 text-sm break-words text-red-600">{downloadError}</p> : null}
-      <section className="mt-6 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Monthly baseline summary">
+      <section className="report-metrics" aria-label="Monthly baseline summary">
         {metrics.map((metric) => (
           <Card className="min-w-0 p-5" key={metric.label}>
             <h2 className="text-xs text-slate-500">{metric.label}</h2>
@@ -115,6 +116,8 @@ export default function Report() {
         Monthly figures are normalised from {num(upload.period.days)} days of uploaded data, not a utility invoice. Graphs show recorded-period kWh; expected use is a model estimate.
       </p>
 
+      </aside>
+      <div className="min-w-0">
       {analysis.error ? (
         <div className="mt-5">
           <ErrorState title={a ? 'Report refresh failed — charts show the previous analysis' : 'Consumption analysis could not be loaded'}
@@ -182,6 +185,7 @@ export default function Report() {
       <div className="mt-6 flex justify-end">
         <Button variant="outline" asChild><Link to="/passport">View Carbon Passport <ArrowRight aria-hidden /></Link></Button>
       </div>
-    </div>
+      </div>
+    </main>
   );
 }

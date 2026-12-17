@@ -7,6 +7,7 @@ import { fmtHourSpan, inr, num, signedInr, signedNum } from '../lib/format';
 import { useAnimatedNumber } from '../lib/hooks';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
+import Sculpture from './Sculpture';
 import { Badge } from './ui/badge';
 import { Skeleton } from './ui/skeleton';
 import { Slider } from '@cloudflare/kumo/components/slider';
@@ -212,7 +213,9 @@ function Savings({ sim, loading }: { sim: SimulateResponse; loading: boolean }) 
   const carbonLower = after.tco2_per_tonne < before.tco2_per_tonne;
 
   return (
-    <Card className="p-5 sm:p-6">
+    <Card className="savings-stage p-5 sm:p-6">
+      <div className="balance">
+      <div>
       <p className="flex items-center gap-2 text-[13px] font-medium text-slate-600">
         Monthly savings
         <LoaderCircle
@@ -228,13 +231,15 @@ function Savings({ sim, loading }: { sim: SimulateResponse; loading: boolean }) 
             saving > 0 ? 'text-emerald-700' : saving < 0 ? 'text-red-600' : 'text-slate-900',
           )}
         />
-        <span className="text-sm font-medium text-slate-500">per month</span>
       </p>
       <p className="mt-1 text-[13px] text-slate-600">
         <span className="font-medium text-slate-900 tabular-nums">{num(delta.saving_pct, 1)}%</span> of your monthly bill ·{' '}
         <span className="font-medium text-slate-900 tabular-nums">{lakh(saving * 12)}</span> a year
       </p>
 
+      </div>
+      <Sculpture form="stack" value={Math.min(1, Math.max(0, delta.saving_pct / 20))} />
+      </div>
       <div className="mt-5 border-t border-slate-200 pt-4">
         <h3 className="text-[13px] font-semibold text-slate-900">Monthly bill</h3>
         <div className="mt-2.5 space-y-2">
@@ -497,7 +502,7 @@ export default function Simulator() {
   const moreActions = actions.slice(TOP_ACTIONS);
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+    <div className="simulation grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(340px,.83fr)_minmax(0,1.6fr)]">
       <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1">
         {simError && !simData ? (
           <ErrorState
@@ -521,7 +526,7 @@ export default function Simulator() {
         )}
       </div>
 
-      <Card className="min-w-0 p-5 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      <Card className="controls min-w-0 p-5 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <label className="flex flex-col gap-1.5">
           <span className="text-[13px] font-medium text-slate-900">State tariff</span>
           <Select value={state} onValueChange={setState}>
@@ -588,7 +593,7 @@ export default function Simulator() {
           />
         </div>
 
-        <Disclosure label="More options" className="mt-5 border-t border-slate-200 pt-4">
+        <div className="mt-5 border-t border-slate-200">
           <div className="pt-4">
             <Lever
               label="Recover flagged waste"
@@ -608,7 +613,7 @@ export default function Simulator() {
               active={analysisReady && levers.waste_recovery_pct > 0}
             />
           </div>
-        </Disclosure>
+        </div>
       </Card>
 
       {simData ? (

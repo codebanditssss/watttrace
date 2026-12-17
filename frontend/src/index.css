@@ -2,6 +2,7 @@
 @import "@cloudflare/kumo/styles/tailwind";
 @import "tailwindcss";
 @import "./design.css";
+@import "./studio.css";
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;

@@ -95,27 +95,24 @@ export default function Plant() {
   };
 
   return (
-    <main className="mx-auto grid max-w-[1080px] items-start gap-8 px-5 pt-16 pb-32 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
-      <div className="lg:pt-5">
+    <main className="plant-spread">
+      <div className="plant-art">
         <p className="section-label">Plant setup</p>
-        <h1>{upload ? 'Change plant' : 'Add your plant'}</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{from ? 'Load a plant to open the selected tool.' : 'Use your existing meter readings to estimate energy costs and emissions.'}</p>
-        <div className="my-6 border-y border-slate-200 py-6">
-          <img src="/meter.webp" className="float-right ml-4 hidden h-24 sm:block" alt="" />
-          <h2 className="font-semibold">Prepare your CSV</h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">Include at least 7 days of 15-minute or hourly readings. Replace the example values with your own.</p>
-          <div className="mt-4 flex flex-wrap gap-4 text-[13px] font-medium">
-            <a href="/WattTrace-template.csv" download className="flex items-center gap-1.5 hover:underline"><Download size={15} /> Hourly template</a>
-            <a href={api.templateUrl()} className="flex items-center gap-1.5 hover:underline"><Download size={15} /> 15-minute template</a>
-          </div>
-        </div>
+        <h1>{upload ? 'Change' : 'Add your'} <em className="display">plant.</em></h1>
         <Button variant="outline" onClick={demo} disabled={demoBusy || busy}>
           {demoBusy ? <LoaderCircle className="animate-spin" /> : null}
           {demoBusy ? 'Loading…' : 'Explore sample plant'} <ArrowRight />
         </Button>
       </div>
-      <Card className="flex min-w-0 flex-col gap-5 p-5 sm:p-8">
-        <h2 className="text-lg font-semibold">Plant details</h2>
+      <Card className="flex min-w-0 flex-col gap-5">
+        <div>
+          <h2 className="text-lg font-semibold">Plant details</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{from ? 'Load a plant to open the selected tool. ' : ''}Prepare your CSV with at least 7 days of readings. Start with a template:</p>
+          <div className="mt-3 flex flex-wrap gap-4 text-[13px] font-medium">
+            <a href="/WattTrace-template.csv" download className="flex items-center gap-1.5 hover:underline"><Download size={15} /> Hourly template</a>
+            <a href={api.templateUrl()} className="flex items-center gap-1.5 hover:underline"><Download size={15} /> 15-minute template</a>
+          </div>
+        </div>
         <label className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-slate-600">Plant name</span>
           <Input aria-label="Plant name" value={plantName} onChange={(e) => setPlantName(e.target.value)} placeholder="e.g. Shree Fasteners, Pune" />

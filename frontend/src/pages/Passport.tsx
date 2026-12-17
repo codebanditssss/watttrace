@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Download, LoaderCircle } from 'lucide-react';
+import { Download, LoaderCircle, Globe, Fingerprint, Rotate3d } from 'lucide-react';
 import { useStore } from '../app/store';
 import { api, isAbort, toApiError } from '../api/client';
 import type { ApiError } from '../api/client';
@@ -29,6 +29,7 @@ function Row({ label, before, after, digits = 3 }: { label: string; before: numb
 }
 
 export default function Passport() {
+  const [turned, setTurned] = useState(false);
   const { upload, cbamYear, setCbamYear } = useStore();
   const [params] = useSearchParams();
   const simId = params.get('sim');
@@ -80,11 +81,25 @@ export default function Passport() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[960px] px-5 pt-12 pb-32 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <main className="passport-spread">
+      <aside>
+      <button className="passport-book" aria-label="Turn Carbon Passport over" aria-pressed={turned} onClick={()=>setTurned(!turned)}>
+        <span className="binding">
+          <span className="book-front">
+            <span>WattTrace</span><Globe strokeWidth={.7}/><span>Carbon Passport</span>
+          </span>
+          <span className="book-back">
+            <Fingerprint strokeWidth={.75}/>
+            <span>{data?.passport_id}</span>
+            <small>{data ? fmtDate(data.issued_on) : 'Emissions statement'}</small>
+          </span>
+        </span>
+        <Rotate3d aria-hidden size={19}/>
+      </button>
+      <header>
         <div>
           <p className="section-label">Emissions statement</p>
-          <h1>Carbon Passport</h1>
+          <h1>Carbon <em className="display">Passport</em></h1>
           <p className="mt-1 text-[13px] text-slate-500">
             {simId
               ? 'One page your buyer or bank can read, before and after your fixes.'
@@ -102,7 +117,8 @@ export default function Passport() {
         </Button>
       </header>
       {dlError ? <p className="num mt-2 text-xs text-red-600">{dlError}</p> : null}
-
+      </aside>
+      <div className="min-w-0">
       {error ? (
         <div className="mt-6">
           <ErrorState
@@ -267,6 +283,7 @@ export default function Passport() {
           </div>
         </Card>
       )}
-    </div>
+      </div>
+    </main>
   );
 }

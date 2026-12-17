@@ -48,7 +48,7 @@ function RoutedPages() {
   }, [location.pathname, location.hash]);
   return (
       <motion.div
-        className={location.pathname === '/' ? 'home' : 'workspace'}
+        className={location.pathname === '/' ? 'home' : `workspace page-${location.pathname.slice(1)}`}
         key={location.pathname}
         initial={{ opacity: 0, y: 5 }}
         animate={{ opacity: 1, y: 0 }}

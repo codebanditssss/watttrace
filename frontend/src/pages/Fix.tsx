@@ -36,10 +36,10 @@ export default function Fix() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-5 pt-12 pb-36 sm:px-6">
+    <main className="mx-auto w-full max-w-[1360px] px-5 pt-12 pb-28 sm:px-8">
       <header>
         <p className="section-label">Scenario planning</p>
-        <h1>Savings simulator</h1>
+        <h1>Savings <em className="display">simulator</em></h1>
         <p className="mt-2 text-sm text-slate-600">Adjust your plan to compare monthly costs and emissions against current use.</p>
       </header>
 
@@ -62,6 +62,6 @@ export default function Fix() {
           <ErrorState title="The plan could not be saved" detail={err} />
         </div>
       ) : null}
-    </div>
+    </main>
   );
 }

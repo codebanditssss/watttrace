@@ -9,7 +9,8 @@ WattTrace turns 15-minute or hourly meter readings into an electricity waste tim
 - Radix UI dialogs, selects, tooltips, popovers, tabs and collapsibles
 - Lucide icons, Framer Motion transitions and Lenis scrolling. Reduced motion uses native scrolling.
 - ECharts 6 for waste and consumption graphs; React Router 7 with lazy-loaded analysis pages
-- Inter Variable + JetBrains Mono Variable (`@fontsource-variable/*`)
+- Three.js sculptures with locally rendered stills for browsers without WebGL, plus an optional ambient soundtrack
+- Inter Variable, Instrument Serif and JetBrains Mono Variable
 
 ## Routes
 
@@ -17,7 +18,7 @@ WattTrace turns 15-minute or hourly meter readings into an electricity waste tim
 | --- | --- |
 | `/` | Home, sample plant, sample report, upload and FAQ |
 | `/plant` | Plant details, state tariff, hourly and 15-minute CSV templates and upload |
-| `/waste` | Cost and carbon metrics, electricity timeline and ranked waste windows with SHAP explanations |
+| `/waste` | Cost and carbon metrics, ranked events, SHAP explanations and AI investigation (`?investigate=1`) |
 | `/fix` | Savings simulator, recommended changes and scenario saving |
 | `/report` | Baseline graphs, peak hour, daily readings and PDF download |
 | `/passport` | Carbon Passport, optional saved scenario, illustrative CBAM comparison and PDF |

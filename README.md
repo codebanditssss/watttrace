@@ -6,7 +6,7 @@ WattTrace helps small Indian metal exporters find when a factory uses more elect
 
 [Quick start](#quick-start) · [Sample CSV](frontend/public/WattTrace-template.csv) · [Example report (PDF)](frontend/public/WattTrace-example.pdf) · [Mobile preview](docs/images/watttrace-mobile.jpg) · [API](#api)
 
-![WattTrace home page with a sample factory and estimated monthly electricity waste](docs/images/watttrace-home.png)
+![WattTrace home page with a kinetic sculpture above the lake and options to explore a sample plant or upload readings](docs/images/watttrace-home.png)
 
 ## What you can do
 
@@ -51,10 +51,16 @@ make frontend              # terminal 2: UI at http://127.0.0.1:5173
 
 Open **http://127.0.0.1:5173**. Choose one of two starting points:
 
-- **Explore sample plant** opens the built-in 2018 demo. Select a waste window, then try **Simulator**. Find waste recovery under **More options**. Choose **Create Carbon Passport** to save the scenario and compare it with the baseline.
+- **Explore sample plant** opens the built-in 2018 demo. Select a waste window or choose **AI investigation** to compare the costliest events. **Simulator** lets you change four controls, including waste recovery. Choose **Create Carbon Passport** to save the scenario and compare it with the baseline.
 - **Upload CSV** lets you use your own data or [reproduce the example report](#reproduce-the-example-report) with a shorter seven-day dataset.
 
 If a previous analysis is available, **Open workspace** resumes it. Choose **Plant** to load different data.
+
+### Investigate recurring waste
+
+From **Waste → AI investigation**, WattTrace compares SHAP explanations for up to three events ranked by estimated cost. It looks for factors that recur among the two strongest positive contributions per event, breaking ties by total contribution. Open an event to inspect the model evidence, then check the suggestion against plant logs. No external AI key is required.
+
+Try **25%**, **50%** or **75%** recovery to estimate the impact across **all** flagged events under the current tariff. The preview isolates waste recovery. **Use this plan in Simulator** replaces the unsaved slider settings and leaves other changes off.
 
 Already have the folder on your laptop? Start there instead of cloning again.
 The Makefile also uses `.tools/node/bin` when that existing local runtime is present;
@@ -65,7 +71,7 @@ that runtime is not committed to Git.
 | Layer | Technology |
 | --- | --- |
 | Web app | React 19, TypeScript, Vite 7, Tailwind CSS 4, [Kumo UI](https://kumo-ui.com/) and Radix UI |
-| Charts and interaction | ECharts 6, Framer Motion and [Lenis](https://lenis.darkroom.engineering/) |
+| Charts and interaction | ECharts 6, Three.js, Framer Motion and [Lenis](https://lenis.darkroom.engineering/) |
 | API and persistence | FastAPI, Pydantic, SQLite, local CSV storage |
 | Analysis | pandas, NumPy, XGBoost, scikit-learn, SHAP |
 | Reports and copilot | ReportLab PDF, offline English/Hinglish answers, optional OpenAI-compatible LLM |

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Info } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Info, Sparkles } from 'lucide-react';
+import Investigation from '../components/Investigation';
 import { useStore } from '../app/store';
 import KpiStrip from '../components/KpiStrip';
 import { WasteTimeline, WindowList } from '../components/WasteTimeline';
@@ -37,6 +38,9 @@ function PanelSkeleton({ rows }: { rows: number }) {
 }
 
 export default function Waste() {
+  const [params, setParams] = useSearchParams();
+  const investigating = params.get('investigate') === '1';
+  const close = () => setParams({}, {replace:true, preventScrollReset:true});
   const { upload, analysis, retryAnalysis, state, setState, tariffs } = useStore();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [focus, setFocus] = useState<{ id: number; nonce: number } | null>(null);
@@ -69,11 +73,11 @@ export default function Waste() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-5 pt-12 pb-36 sm:px-6">
+    <main className="analysis-page">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
           <p className="section-label">Plant analysis</p>
-          <h1>Electricity waste</h1>
+          <h1>Electricity <em className="display">waste</em></h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
             <span className="max-w-full truncate">{upload.plant.name}</span>
             <span className="text-slate-300">·</span>
@@ -110,7 +114,8 @@ export default function Waste() {
             </Popover>
           </p>
         </div>
-        <div className="w-full sm:w-[260px]">
+        <div className="flex w-full flex-wrap gap-3 md:w-auto">
+          <div className="w-full sm:w-[260px]">
           <Select value={state} onValueChange={setState}>
             <SelectTrigger aria-label="State tariff">
               <SelectValue />
@@ -123,6 +128,8 @@ export default function Waste() {
               ))}
             </SelectContent>
           </Select>
+          </div>
+          <Button className="h-10" onClick={()=>setParams({investigate:'1'}, {preventScrollReset:true})}><Sparkles/> AI investigation</Button>
         </div>
       </header>
 
@@ -165,7 +172,7 @@ export default function Waste() {
         </Button>
       </div>
 
-      {a && selected ? (
+      {investigating ? <Investigation ranked={ranked} close={close} inspect={id=>{ close(); pickFromList(id); }}/> : a && selected ? (
         <ShapDrawer
           uploadId={upload.upload_id}
           window={selected}
@@ -175,6 +182,6 @@ export default function Waste() {
           onStep={step}
         />
       ) : null}
-    </div>
+    </main>
   );
 }

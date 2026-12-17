@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Palette, UserRound } from 'lucide-react';
+import { Palette, Fingerprint } from 'lucide-react';
 import { usePreferences } from '../app/preferences';
 import { useStore } from '../app/store';
 import { Button } from '../components/ui/button';
@@ -20,13 +20,15 @@ export default function Profile() {
     saveProfile({ name: name.trim(), email: email.trim(), plant: plant.trim(), role: role.trim() });
     setName(''); setEmail(''); setPlant(''); setRole('');
   };
-  return <main className="mx-auto w-full max-w-[540px] px-5 pt-12 pb-28">
+  return <main className="identity">
+    <div className="id-card" aria-hidden>
+      <div><span>WattTrace</span><Fingerprint strokeWidth={1.1}/></div>
+      <div><strong>{profile?.name || name.trim() || 'Guest'}</strong><small>{profile?.role || role || 'Local profile'}</small></div>
+    </div>
     <Card className="p-6 sm:p-8">
-    <p className="section-label">Local profile</p>
-    <h1>{profile ? 'Your profile' : 'Log in on this device'}</h1>
-    <p className="mt-3 text-sm leading-relaxed text-slate-600">Your profile prefills plant setup. It’s visible to anyone using this browser and doesn’t create a password-protected account.</p>
+    <h1>{profile ? 'Your profile' : 'Local sign-in'}</h1>
+    <p className="mt-3 text-sm leading-relaxed text-slate-600">Prefill plant setup on this device. This profile is visible to anyone using this browser and isn’t a protected account.</p>
     {profile ? <div className="mt-6">
-      <UserRound className="mb-4 size-8 text-[var(--signal)]" />
       <dl className="space-y-4 text-sm">
         {[['Name', profile.name], ['Email', profile.email], ['Plant', profile.plant || 'Not provided'], ['Role', profile.role || 'Not provided']].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd className="mt-1 break-words font-medium text-slate-900">{value}</dd></div>)}
       </dl>
