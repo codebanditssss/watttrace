@@ -68,7 +68,7 @@ export default function Passport() {
       const url = URL.createObjectURL(blob);
       const aEl = document.createElement('a');
       aEl.href = url;
-      aEl.download = `carbon-passport-${data?.passport_id ?? upload.upload_id}.pdf`;
+      aEl.download = `emvera-carbon-passport-${data?.passport_id ?? upload.upload_id}.pdf`;
       document.body.appendChild(aEl);
       aEl.click();
       aEl.remove();
@@ -86,7 +86,7 @@ export default function Passport() {
       <button className="passport-book" aria-label="Turn Carbon Passport over" aria-pressed={turned} onClick={()=>setTurned(!turned)}>
         <span className="binding">
           <span className="book-front">
-            <span>WattTrace</span><Globe strokeWidth={.7}/><span>Carbon Passport</span>
+            <Wordmark /><Globe strokeWidth={.7}/><span>Carbon Passport</span>
           </span>
           <span className="book-back">
             <Fingerprint strokeWidth={.75}/>

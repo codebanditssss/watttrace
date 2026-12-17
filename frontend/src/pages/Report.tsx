@@ -49,13 +49,13 @@ export default function Report() {
         throw new Error(detail || `The report could not be downloaded (${response.status}). Please try again.`);
       }
       if (!response.headers.get('content-type')?.includes('application/pdf')) {
-        throw new Error('WattTrace did not return a PDF. Please try again once the report service is available.');
+        throw new Error('Emvera did not return a PDF. Please try again once the report service is available.');
       }
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `watttrace-consumption-${upload.upload_id}.pdf`;
+      anchor.download = `emvera-consumption-${upload.upload_id}.pdf`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

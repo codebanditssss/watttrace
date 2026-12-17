@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { usePreferences } from '../app/preferences';
 
 type Form = 'knot' | 'wave' | 'stack';
 
@@ -13,6 +14,8 @@ export default function Sculpture({
   paused?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const { lakeImage, appearance } = usePreferences();
+  const night = appearance.mode === 'dark';
   const reduced = useReducedMotion();
   const [ready, setReady] = useState(false);
   const target = useRef(value);
@@ -28,7 +31,7 @@ export default function Sculpture({
     const mount = async () => {
       const THREE = await import('three');
       if (cancelled) return;
-      const texture = await new THREE.TextureLoader().loadAsync('/lake.webp');
+      const texture = await new THREE.TextureLoader().loadAsync(lakeImage);
       if (cancelled) {
         texture.dispose();
         return;
@@ -45,7 +48,7 @@ export default function Sculpture({
       camera.position.z = 10;
       texture.wrapS = THREE.RepeatWrapping;
       const material = new THREE.ShaderMaterial({
-        uniforms: { panorama: { value: texture } },
+        uniforms: { panorama: { value: texture }, night: { value: night } },
         vertexShader: `
           varying vec3 n, v;
           void main() {
@@ -57,6 +60,7 @@ export default function Sculpture({
         fragmentShader: `
           varying vec3 n, v;
           uniform sampler2D panorama;
+          uniform bool night;
           void main() {
             vec3 N = normalize(n), V = normalize(v);
             vec3 R = reflect(V, N);
@@ -70,6 +74,10 @@ export default function Sculpture({
             c += vec3(.60,.48,.36)*pow(max(0.,dot(R, normalize(vec3(.72,.27,.42)))),28.);
             c = mix(c,vec3(.63,.74,.84),f*.7);
             c += .46*pow(max(0.,dot(R,normalize(vec3(-.4,.23,.7)))),80.);
+            if (night) {
+              c += vec3(.95,.54,.28) * smoothstep(.92,.995,abs(R.z));
+              c += vec3(.40,.52,.73) * smoothstep(.63,.81,R.y);
+            }
             gl_FragColor = vec4(c,1.);
           }`,
       });
@@ -124,12 +132,12 @@ export default function Sculpture({
         frame = requestAnimationFrame(tick);
         if (now - last < 32) return;
         const still = reduced || stop.current;
-        if (still && Math.abs(dx - ry) + Math.abs(dy - rx) + Math.abs(target.current - amount) < 0.001 && last) return;
+        if (stop.current || (reduced && target.current === amount && last)) return;
         if (!still && !dragging) phase += Math.min(55, now - last) * 0.00047;
         last = now;
         rx += (dy - rx) * 0.12;
         ry += (dx - ry) * 0.12;
-        amount += (target.current - amount) * 0.13;
+        amount = reduced ? target.current : amount + (target.current - amount) * 0.13;
         render();
       };
       const observer = new IntersectionObserver(([entry]) => {
@@ -151,7 +159,7 @@ export default function Sculpture({
       canvas.onpointermove = (e) => {
         if (dragging) dx = (e.clientX - start) / 82;
         if (!reduced && !stop.current) dy = e.offsetY / canvas.clientHeight - 0.5;
-        if (reduced) {
+        if (dragging && (reduced || stop.current)) {
           ry = dx;
           render();
         }
@@ -167,11 +175,14 @@ export default function Sculpture({
         canvas.remove();
       };
     };
-    mount().catch(() => setReady(false));
+    setReady(false);
+    mount().catch(() => {
+      if (!cancelled) setReady(false);
+    });
     return () => {
       cancelled = true;
       dispose?.();
     };
-  }, [form, reduced]);
+  }, [form, lakeImage, night, reduced]);
   return <div ref={root} aria-hidden="true" className={`sculpture ${form} ${ready ? 'rendered' : ''}`} />;
 }

@@ -1,12 +1,12 @@
-# WattTrace
+# emvera
 
 [![CI](https://github.com/codebanditssss/carbontrace/actions/workflows/ci.yml/badge.svg)](https://github.com/codebanditssss/carbontrace/actions/workflows/ci.yml)
 
-WattTrace helps small Indian metal exporters find when a factory uses more electricity than expected, estimate what that costs in rupees, and compare changes before putting them into practice. It uses existing meter and production records. No new hardware is required.
+**emvera** (*emission + environment*) helps small Indian metal exporters find when a factory uses more electricity than expected, estimate what that costs in rupees, and compare changes before putting them into practice. It uses existing meter and production records. No new hardware is required.
 
-[Quick start](#quick-start) · [Sample CSV](frontend/public/WattTrace-template.csv) · [Example report (PDF)](frontend/public/WattTrace-example.pdf) · [Mobile preview](docs/images/watttrace-mobile.jpg) · [API](#api)
+[Quick start](#quick-start) · [Sample CSV](frontend/public/Emvera-template.csv) · [Example report (PDF)](frontend/public/Emvera-example.pdf) · [Mobile preview](docs/images/emvera-mobile.jpg) · [API](#api)
 
-![WattTrace home page with a kinetic sculpture above the lake and options to explore a sample plant or upload readings](docs/images/watttrace-home.png)
+![Emvera home page with a kinetic sculpture above the lake and options to explore a sample plant or upload readings](docs/images/emvera-home.png)
 
 ## What you can do
 
@@ -20,7 +20,7 @@ WattTrace helps small Indian metal exporters find when a factory uses more elect
 
 Use **Ask AI** after loading a plant for a brief and answers in English or Hinglish. It works without an external AI service.
 
-WattTrace reports kg CO₂ per lakh INR of value added as a proxy for SDG 9.4.1. See [how the numbers are computed](#how-the-numbers-are-computed).
+Emvera reports kg CO₂ per lakh INR of value added as a proxy for SDG 9.4.1. See [how the numbers are computed](#how-the-numbers-are-computed).
 
 > **Estimates, not certified results.** The sample plant applies Indian tariffs to South Korean meter readings with synthetic diesel and production data. Model explanations are not proof of physical causes. See [data sources and limitations](#honest-data-disclosure) before quoting results.
 
@@ -58,7 +58,7 @@ If a previous analysis is available, **Open workspace** resumes it. Choose **Pla
 
 ### Investigate recurring waste
 
-From **Waste → AI investigation**, WattTrace compares SHAP explanations for up to three events ranked by estimated cost. It looks for factors that recur among the two strongest positive contributions per event, breaking ties by total contribution. Open an event to inspect the model evidence, then check the suggestion against plant logs. No external AI key is required.
+From **Waste → AI investigation**, Emvera compares SHAP explanations for up to three events ranked by estimated cost. It looks for factors that recur among the two strongest positive contributions per event, breaking ties by total contribution. Open an event to inspect the model evidence, then check the suggestion against plant logs. No external AI key is required.
 
 Try **25%**, **50%** or **75%** recovery to estimate the impact across **all** flagged events under the current tariff. The preview isolates waste recovery. **Use this plan in Simulator** replaces the unsaved slider settings and leaves other changes off.
 
@@ -114,7 +114,7 @@ frontend/
   src/            React + Vite app, workspace routes, preferences and charts
   public/         Factory illustrations, hourly CSV template and example PDF
 research/         Real-data values, source links and exact quotations
-docs/images/      WattTrace screenshots and earlier demo captures
+docs/images/      Emvera screenshots and earlier demo captures
 .github/workflows/ GitHub Actions backend-test and frontend-build jobs
 Makefile          Setup, development and verification commands
 CONTRACT.md       module and HTTP contract used to build the app
@@ -185,7 +185,7 @@ Choose **Plant** to download a template. Use one row per interval, a consistent 
 
 | Template | Coverage | Intended use |
 | --- | --- | --- |
-| [Hourly CSV](frontend/public/WattTrace-template.csv) | 7 days · 168 rows | Five columns for a first upload. This is the input for the [example PDF](frontend/public/WattTrace-example.pdf). |
+| [Hourly CSV](frontend/public/Emvera-template.csv) | 7 days · 168 rows | Five columns for a first upload. This is the input for the [example PDF](frontend/public/Emvera-example.pdf). |
 | [15-minute CSV](backend/data/carbontrace_template.csv) | 14 days · 1,344 rows | Includes power factor, shift and load type. Also available at `GET /api/template.csv`. |
 
 ### Reproduce the example report
@@ -288,21 +288,21 @@ Provider reference: [GMI LLM API](https://docs.gmicloud.ai/inference-engine/api-
 
 ## Appearance, profile and examples
 
-Open **Appearance settings** using the sun or moon in the header. Choose **Ember**, **Forest** or **Amber**, switch between light and dark, pick **Plain**, **Grid**, **Dots** or **Hatch**, and set the text size to **Small**, **Default** or **Large**. Changes preview immediately and persist in this browser. The system's reduced-motion setting disables smooth scrolling and reduces animation.
+Use **Night view** on the home page to change the lake, water and sculpture reflections together. The plant setup and workspace follow the same setting. Use the sliders on the home page or the sun or moon in the workspace header for **Appearance settings**. Choose **Ember**, **Forest** or **Amber**, switch between light and dark, pick **Plain**, **Grid**, **Dots** or **Hatch**, and set the text size to **Small**, **Default** or **Large**. Changes persist in this browser. The system's reduced-motion setting disables smooth scrolling and reduces animation.
 
 **Log in** opens an optional local profile for a name, email, plant and role. The plant name prefills new uploads. Anyone using the same browser can view the profile. **Sign out** clears the profile, not the analysis or appearance settings. This is separate from the hosted site's access password.
 
-![WattTrace consumption report in Forest dark mode with hourly actual and expected use, daily totals and tariff-zone shares](docs/images/watttrace-report.jpg)
+![Emvera consumption report in Forest dark mode with hourly actual and expected use, daily totals and tariff-zone shares](docs/images/emvera-report.jpg)
 
 **Report** shows the baseline even after changing simulator controls. The **1W**, **1M**, **3M** and **All** controls change the graphs and daily table, not the PDF period. For a before-and-after comparison, use **Create Carbon Passport** in **Simulator**.
 
 - [CSV/template guide](docs/SAMPLE_DATA.md)
-- [WattTrace example consumption PDF](frontend/public/WattTrace-example.pdf)
+- [Emvera example consumption PDF](frontend/public/Emvera-example.pdf)
 - [Additional sample files and earlier reports](examples/README.md)
 
 ## Configuration and privacy
 
-WattTrace was previously called TonneTrace and CarbonTrace. The repository name, environment variables, API paths and storage keys retain their existing names for compatibility. Set environment variables in the shell that starts the relevant server.
+Emvera was previously called WattTrace, TonneTrace and CarbonTrace. The repository name, environment variables, API paths and storage keys retain their existing names for compatibility. Set environment variables in the shell that starts the relevant server.
 `make backend` also loads `backend/.env` when present. This file is ignored by Git.
 Direct uvicorn commands require `--env-file .env` to load it.
 

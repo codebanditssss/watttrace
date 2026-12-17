@@ -1,4 +1,4 @@
-"""WattTrace HTTP API (CONTRACT section 6)."""
+"""Emvera HTTP API (CONTRACT section 6)."""
 import importlib
 import json
 import logging
@@ -102,7 +102,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="WattTrace API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Emvera API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -1105,7 +1105,8 @@ def consumption_report_pdf(upload_id: str, state: str = Query(default="MH")):
         log.exception("Consumption report rendering failed for upload %s", upload_id)
         raise api_error(500, "The consumption report PDF could not be generated.")
     return Response(content=pdf, media_type="application/pdf", headers={
-        "Content-Disposition": 'attachment; filename="TonneTrace_Consumption_Report.pdf"',
+        "Content-Disposition": 'attachment; filename="TonneTrace_Consumption_Report.pdf"; '
+                               "filename*=UTF-8''Emvera_Consumption_Report.pdf",
     })
 
 

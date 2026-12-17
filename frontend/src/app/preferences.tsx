@@ -30,6 +30,7 @@ function storedProfile(): LocalProfile | null {
 }
 type PreferencesContextValue = {
   appearance: Appearance;
+  lakeImage: string;
   setAppearance: (value: Appearance) => void;
   profile: LocalProfile | null;
   saveProfile: (value: LocalProfile | null) => void;
@@ -41,6 +42,7 @@ const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [appearance, updateAppearance] = useState(storedAppearance);
+  const lakeImage = appearance.mode === 'dark' ? '/night-lake.webp' : '/lake.webp';
   const [profile, updateProfile] = useState(storedProfile);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -57,12 +59,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.dataset.theme = appearance.theme;
     root.dataset.mode = appearance.mode;
+    root.style.setProperty('--lake-image', `url("${lakeImage}")`);
     root.dataset.texture = appearance.texture;
     root.dataset.fontSize = appearance.fontSize;
     root.style.colorScheme = appearance.mode;
     window.dispatchEvent(new Event('tonnetrace:appearance'));
-  }, [appearance]);
-  return <PreferencesContext.Provider value={{ appearance, setAppearance, profile, saveProfile, storageError, appearanceOpen, setAppearanceOpen }}>{children}</PreferencesContext.Provider>;
+  }, [appearance, lakeImage]);
+  return <PreferencesContext.Provider value={{ appearance, lakeImage, setAppearance, profile, saveProfile, storageError, appearanceOpen, setAppearanceOpen }}>{children}</PreferencesContext.Provider>;
 }
 
 export function usePreferences() {

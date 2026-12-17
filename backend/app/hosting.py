@@ -52,8 +52,8 @@ class AccessGate:
 
         if not health and not authenticated:
             response = JSONResponse(
-                {"detail": "Sign in to WattTrace."}, status_code=401,
-                headers={"WWW-Authenticate": 'Basic realm="WattTrace", charset="UTF-8"'},
+                {"detail": "Sign in to Emvera."}, status_code=401,
+                headers={"WWW-Authenticate": 'Basic realm="Emvera", charset="UTF-8"'},
             )
             await response(scope, receive, secured_send)
             return

@@ -1492,7 +1492,7 @@ export const mockApi: Omit<Api, 'passportPdfUrl' | 'templateUrl'> = {
         'Scope 1 = diesel litres x 2.68 kg CO2/litre (IPCC 2006 defaults). Scope 1 and Scope 2 are reported separately.',
         'Intensity = (Scope 1 + Scope 2) / tonnes produced. kWh/tonne includes DG-generated electricity.',
         'kg CO2 per lakh INR of value added = monthly kg CO2 / monthly value added in lakh INR.',
-        'After-fix figures come from the WattTrace simulator on an illustrative state tariff preset.',
+        'After-fix figures come from the Emvera simulator on an illustrative state tariff preset.',
       ],
       disclaimers: [
         'Model estimates on the supplied data, not a certified or verified statement.',

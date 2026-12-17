@@ -1,3 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 30">
-  <path fill="#f45417" d="M0 3h7l4 13L7 28zm10 0h7l4 13-4 12zm17 0h7l-8 25h-7z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>emvera</title>
+  <path fill="#ed531d" d="M3 24C7 10 18 2 32 2C42 2 50 6 56 14C37 11 27 31 3 24Z
+    M2 30C29 37 41 13 59 20C61 24 62 29 62 34C41 27 28 52 4 43C2 39 1.5 34 2 30Z
+    M7 50C30 56 45 33 61 40C57 53 46 62 32 62C22 62 13 58 7 50Z"/>
 </svg>

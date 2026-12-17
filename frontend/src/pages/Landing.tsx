@@ -11,6 +11,8 @@ import {
   Upload,
   Pause,
   Play,
+  Moon,
+  SlidersHorizontal,
   Sun,
 } from 'lucide-react';
 import { useStore } from '../app/store';
@@ -26,7 +28,7 @@ const faq = [
   ],
   [
     'How does the AI find waste?',
-    'An XGBoost model learns expected electricity use from the plant’s own data. WattTrace flags periods of unusually high consumption. SHAP explains what influenced the model, not what physically caused a spike.',
+    'An XGBoost model learns expected electricity use from the plant’s own data. Emvera flags periods of unusually high consumption. SHAP explains what influenced the model, not what physically caused a spike.',
   ],
   [
     'Where do the estimates come from?',
@@ -75,14 +77,14 @@ function Sound() {
   );
 }
 
-function Water() {
+function Water({ source }: { source: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
     const context = canvas.getContext('2d');
     if (!context) return;
     const image = new Image();
-    image.src = '/lake.webp';
+    image.src = source;
     let frame = 0,
       last = 0;
     const render = (now: number) => {
@@ -116,13 +118,15 @@ function Water() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [source]);
   return <canvas className="water" ref={ref} width={1500} height={210} aria-hidden />;
 }
 
 export default function Landing() {
   const { loadDemo, upload, restoring } = useStore();
-  const { setAppearanceOpen } = usePreferences();
+  const { appearance, lakeImage, setAppearance, setAppearanceOpen } = usePreferences();
+  const night = appearance.mode === 'dark';
+  const viewLabel = night ? 'Day view' : 'Night view';
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const navigate = useNavigate();
@@ -161,7 +165,7 @@ export default function Landing() {
       >
         <motion.div className="world" style={still ? {} : { scale: zoom, y: lift }}>
           <motion.div className="landscape" style={still ? {} : { x, y }}>
-            {!still && <Water />}
+            {!still && <Water key={lakeImage} source={lakeImage} />}
             <div className="turbines" aria-hidden>
               {[1, 2, 3].map((i) => (
                 <i key={i}>
@@ -225,6 +229,15 @@ export default function Landing() {
             <ArrowDown size={21} />
           </a>
           <div>
+            <button
+              className="glass view-switch"
+              aria-label={viewLabel}
+              title={viewLabel}
+              onClick={() => setAppearance({ ...appearance, mode: night ? 'light' : 'dark' })}
+            >
+              {night ? <Sun size={17} /> : <Moon size={17} />}
+              <span>{viewLabel}</span>
+            </button>
             {!reduced && (
               <button
                 className="glass"
@@ -241,7 +254,7 @@ export default function Landing() {
               title="Appearance settings"
               onClick={() => setAppearanceOpen(true)}
             >
-              <Sun size={18} />
+              <SlidersHorizontal size={17} />
             </button>
           </div>
         </div>
@@ -277,7 +290,7 @@ export default function Landing() {
             one-page Carbon Passport.
           </p>
           <Button asChild>
-            <a href="/WattTrace-example.pdf" target="_blank" rel="noreferrer">
+            <a href="/Emvera-example.pdf" target="_blank" rel="noreferrer">
               View sample report <ArrowUpRight />
             </a>
           </Button>
@@ -293,7 +306,7 @@ export default function Landing() {
           </h2>
           <a
             className="mt-6 inline-flex items-center gap-2 underline underline-offset-4"
-            href="/WattTrace-template.csv"
+            href="/Emvera-template.csv"
             download
           >
             Download CSV template <ArrowDown size={16} />
@@ -311,7 +324,10 @@ export default function Landing() {
         </div>
       </section>
       <footer className="frame">
-        <Wordmark />
+        <div className="signature">
+          <Wordmark />
+          <span>emission + environment</span>
+        </div>
         <a href="#top">
           Back to top <ArrowUp size={16} />
         </a>

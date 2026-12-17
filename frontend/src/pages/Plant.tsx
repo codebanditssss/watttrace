@@ -109,7 +109,7 @@ export default function Plant() {
           <h2 className="text-lg font-semibold">Plant details</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">{from ? 'Load a plant to open the selected tool. ' : ''}Prepare your CSV with at least 7 days of readings. Start with a template:</p>
           <div className="mt-3 flex flex-wrap gap-4 text-[13px] font-medium">
-            <a href="/WattTrace-template.csv" download className="flex items-center gap-1.5 hover:underline"><Download size={15} /> Hourly template</a>
+            <a href="/Emvera-template.csv" download className="flex items-center gap-1.5 hover:underline"><Download size={15} /> Hourly template</a>
             <a href={api.templateUrl()} className="flex items-center gap-1.5 hover:underline"><Download size={15} /> 15-minute template</a>
           </div>
         </div>

@@ -13,6 +13,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas as rl_canvas
 
+from app.brand import draw_mark
 from app.fixcards import format_inr
 
 PAGE_W, PAGE_H = A4
@@ -175,7 +176,9 @@ def _header(pen: _Pen, data: dict) -> float:
     pen.box(0, PAGE_H - 7, PAGE_W, 7, fill=INDIGO)
 
     y = PAGE_H - 34
-    pen.text(MARGIN, y, "WattTrace  /  CARBON PASSPORT", SANS_B, 9, INDIGO, char_space=1.3)
+    draw_mark(pen.c, MARGIN, y - 3, 14)
+    pen.text(MARGIN + 17, y, "emvera", SANS_B, 11, INK)
+    pen.text(MARGIN + 65, y, "/  CARBON PASSPORT", SANS_B, 9, INDIGO, char_space=1.3)
     name = _clean(plant.get("name") or "Unnamed plant")
     name_w = CONTENT_W - 190
     if stringWidth(name, SANS_B, 14) <= name_w:
@@ -563,7 +566,7 @@ def _footer(pen: _Pen, data: dict) -> None:
              "Model estimates on the supplied data. Not a certified or verified statement.",
              SANS_B, 7, INK)
     pen.text(MARGIN, FOOTER_RULE_Y - 21,
-             "WattTrace | Formerly TonneTrace Carbon Passport | %s" % _clean(data.get("passport_id")), SANS, 6.5, MUTED,
+             "Emvera | Carbon Passport | %s" % _clean(data.get("passport_id")), SANS, 6.5, MUTED,
              max_w=CONTENT_W - 60)
     pen.text(RIGHT, FOOTER_RULE_Y - 21, "Page 1 of 1", SANS, 6.5, MUTED, "right")
 
@@ -574,7 +577,8 @@ def _build(data: dict, compress: bool = True) -> Tuple[bytes, Dict[str, Any]]:
     c = rl_canvas.Canvas(buffer, pagesize=A4, pageCompression=1 if compress else 0)
     plant_name = _clean((data.get("plant") or {}).get("name") or "plant")
     c.setTitle("Carbon Passport - %s" % plant_name)
-    c.setAuthor("WattTrace")
+    c.setAuthor("Emvera")
+    c.setKeywords("Emvera, TonneTrace Carbon Passport, carbon intensity")
     c.setSubject("Per-tonne Scope 1 and Scope 2 carbon intensity (model estimate)")
     pen = _Pen(c)
 

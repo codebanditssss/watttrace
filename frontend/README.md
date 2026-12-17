@@ -1,6 +1,6 @@
-# WattTrace frontend
+# Emvera frontend
 
-WattTrace turns 15-minute or hourly meter readings into an electricity waste timeline, savings scenarios, a consumption report and a one-page Carbon Passport. See the [quick start](../README.md#quick-start) for the full app.
+Emvera turns 15-minute or hourly meter readings into an electricity waste timeline, savings scenarios, a consumption report and a one-page Carbon Passport. See the [quick start](../README.md#quick-start) for the full app.
 
 ## Stack
 
@@ -28,7 +28,9 @@ The app uses the upload ID in `sessionStorage` to restore an analysis from the A
 
 ## Theme
 
-The header's sun or moon opens **Appearance settings**. Choose Ember, Forest or Amber; light or dark mode; Plain, Grid, Dots or Hatch; and Small, Default or Large text. `src/app/preferences.tsx` saves choices in `localStorage` and updates root attributes. The original `slate` and `emerald` storage values map to Ember and Forest. Canvas charts refresh when appearance changes.
+The home page has a **Night view** toggle and a separate sliders button for **Appearance settings**. In the workspace, use the header's sun or moon. Choose Ember, Forest or Amber; light or dark mode; Plain, Grid, Dots or Hatch; and Small, Default or Large text. `src/app/preferences.tsx` saves choices in `localStorage` and updates root attributes. The original `slate` and `emerald` storage values map to Ember and Forest. Canvas charts refresh when appearance changes.
+
+The night lake, night transformer and gallery are optimized WebP renders generated with GMI Cloud. They are served locally; switching modes and rotating the Three.js sculptures do not call an image service.
 
 The local profile is not server authentication. It stores the entered profile only in localStorage and does not protect API access or provide multi-user isolation.
 
@@ -60,6 +62,6 @@ Timestamps from the API are naive plant-local ISO strings; always parse/format t
 
 ## Screenshots and sample data
 
-[Desktop](../docs/images/watttrace-home.png) · [Mobile](../docs/images/watttrace-mobile.jpg) · [Consumption report](../docs/images/watttrace-report.jpg)
+[Desktop](../docs/images/emvera-home.png) · [Mobile](../docs/images/emvera-mobile.jpg) · [Consumption report](../docs/images/emvera-report.jpg)
 
-The [hourly CSV](public/WattTrace-template.csv) and [matching PDF](public/WattTrace-example.pdf) are served from `public/`. Use the [example walkthrough](../README.md#reproduce-the-example-report) with the real backend to test both exports. Never put private plant data in `public/`.
+The [hourly CSV](public/Emvera-template.csv) and [matching PDF](public/Emvera-example.pdf) are served from `public/`. Use the [example walkthrough](../README.md#reproduce-the-example-report) with the real backend to test both exports. Never put private plant data in `public/`.

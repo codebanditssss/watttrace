@@ -4,6 +4,7 @@ import { Palette, Fingerprint } from 'lucide-react';
 import { usePreferences } from '../app/preferences';
 import { useStore } from '../app/store';
 import { Button } from '../components/ui/button';
+import { Wordmark } from '../components/shared';
 import { Card } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 
@@ -22,11 +23,11 @@ export default function Profile() {
   };
   return <main className="identity">
     <div className="id-card" aria-hidden>
-      <div><span>WattTrace</span><Fingerprint strokeWidth={1.1}/></div>
+      <div><Wordmark /><Fingerprint strokeWidth={1.1}/></div>
       <div><strong>{profile?.name || name.trim() || 'Guest'}</strong><small>{profile?.role || role || 'Local profile'}</small></div>
     </div>
     <Card className="p-6 sm:p-8">
-    <h1>{profile ? 'Your profile' : 'Local sign-in'}</h1>
+    <h1>{profile ? 'Your' : 'Local'} <em className="display">{profile ? 'profile' : 'sign-in'}</em></h1>
     <p className="mt-3 text-sm leading-relaxed text-slate-600">Prefill plant setup on this device. This profile is visible to anyone using this browser and isn’t a protected account.</p>
     {profile ? <div className="mt-6">
       <dl className="space-y-4 text-sm">

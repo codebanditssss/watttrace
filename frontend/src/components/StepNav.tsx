@@ -39,13 +39,13 @@ export default function StepNav() {
   return (
     <header className={`mast ${home ? 'home-mast' : ''} ${scrolled ? 'scrolled' : ''}`}>
       <div className="frame mast-inner">
-        <Link to="/" aria-label="WattTrace home">
+        <Link to="/" aria-label="Emvera home">
           <Wordmark />
         </Link>
         {home ? (
           <nav className="home-nav" aria-label="Main navigation">
             <a href="#how">How it works</a>
-            <a href="/WattTrace-example.pdf" target="_blank" rel="noreferrer">
+            <a href="/Emvera-example.pdf" target="_blank" rel="noreferrer">
               Sample report <ArrowUpRight size={14} />
             </a>
             <Link to="/profile">{profile ? 'Profile' : 'Log in'}</Link>

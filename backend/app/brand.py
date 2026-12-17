@@ -1,0 +1,27 @@
+from reportlab.lib.colors import HexColor
+
+
+def draw_mark(canvas, x, y, size):
+    canvas.saveState()
+    canvas.translate(x, y + size)
+    canvas.scale(size / 64, -size / 64)
+    canvas.setFillColor(HexColor("#ed531d"))
+    path = canvas.beginPath()
+    path.moveTo(3, 24)
+    path.curveTo(7, 10, 18, 2, 32, 2)
+    path.curveTo(42, 2, 50, 6, 56, 14)
+    path.curveTo(37, 11, 27, 31, 3, 24)
+    path.close()
+    path.moveTo(2, 30)
+    path.curveTo(29, 37, 41, 13, 59, 20)
+    path.curveTo(61, 24, 62, 29, 62, 34)
+    path.curveTo(41, 27, 28, 52, 4, 43)
+    path.curveTo(2, 39, 1.5, 34, 2, 30)
+    path.close()
+    path.moveTo(7, 50)
+    path.curveTo(30, 56, 45, 33, 61, 40)
+    path.curveTo(57, 53, 46, 62, 32, 62)
+    path.curveTo(22, 62, 13, 58, 7, 50)
+    path.close()
+    canvas.drawPath(path, stroke=0, fill=1)
+    canvas.restoreState()
