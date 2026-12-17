@@ -1,42 +1,32 @@
-# TonneTrace
+# WattTrace
 
 [![CI](https://github.com/codebanditssss/carbontrace/actions/workflows/ci.yml/badge.svg)](https://github.com/codebanditssss/carbontrace/actions/workflows/ci.yml)
 
-**Find electricity waste. Compare rupee and carbon savings. Export a Carbon Passport.**
+WattTrace helps small Indian metal exporters find when a factory uses more electricity than expected, estimate what that costs in rupees, and compare changes before putting them into practice. It uses existing meter and production records. No new hardware is required.
 
-TonneTrace (formerly CarbonTrace) is a zero-hardware carbon and rupee-cost copilot for small Indian metal exporters. A plant uploads the interval data it already has (15-minute or hourly kWh, kVArh or power factor, DG diesel litres, tonnes produced) and gets:
+[Quick start](#quick-start) · [Sample CSV](frontend/public/WattTrace-template.csv) · [Example report (PDF)](frontend/public/WattTrace-example.pdf) · [Mobile preview](docs/images/watttrace-mobile.jpg) · [API](#api)
 
-- its tCO2 per tonne, split into Scope 1 (DG diesel) and Scope 2 (grid electricity), and its monthly energy bill under an editable state tariff;
-- waste windows found by an XGBoost expected-load model, each priced in rupees and explained with SHAP ("Model attribution, not proven physical cause");
-- a live what-if simulator with four levers (load shift into solar hours, power factor correction, DG cut, waste recovery) and bilingual fix cards;
-- an illustrative CBAM default-versus-actual card using published India defaults and certificate-price inputs;
-- a data-grounded AI plant copilot with an English/Hinglish brief and chat;
-- a one-page Carbon Passport PDF and a separate consumption report with graphs and PDF export;
-- three colour themes, light/dark mode, subtle textures and adjustable text size;
-- an optional device-local profile, with no account required to use the app.
+![WattTrace home page with a sample factory and estimated monthly electricity waste](docs/images/watttrace-home.png)
 
-The project targets one goal only: SDG 9, Target 9.4, indicator 9.4.1 (CO2 emission per unit of value added). The app reports it as kg CO2 per lakh INR of value added.
+## What you can do
 
-> A local-first demonstration and decision-support tool, not a certified carbon
-> accounting product, utility billing engine, or CBAM compliance service.
+| Workspace | What to look for |
+| --- | --- |
+| **Plant** | Upload 15-minute or hourly meter readings and production data, then choose a state tariff. |
+| **Waste** | Compare actual and expected use. Open a ranked waste window to see its estimated cost and the factors behind the model prediction. |
+| **Simulator** | Test load shifting, power factor correction, lower diesel use and waste recovery. Compare monthly bills and emissions before and after each change. |
+| **Report** | Explore hourly and daily consumption, tariff-zone shares and peak hours. Download a baseline consumption PDF. |
+| **Passport** | Export a one-page Carbon Passport with Scope 1 and 2 emissions per tonne, an optional saved scenario and illustrative CBAM figures. |
 
-[Quick start](#quick-start) · [Data disclosure](#honest-data-disclosure) ·
-[CSV format](#csv-template) · [Methodology](#how-the-numbers-are-computed) ·
-[API](#api) · [Demo guide](DEMO.md)
+Use **Ask AI** after loading a plant for a brief and answers in English or Hinglish. It works without an external AI service.
 
-## Preview
+WattTrace reports kg CO₂ per lakh INR of value added as a proxy for SDG 9.4.1. See [how the numbers are computed](#how-the-numbers-are-computed).
 
-![CarbonTrace demo dashboard with electricity-use timeline and ranked waste windows](docs/images/dashboard.png)
-
-*Existing project demo capture. Meter readings are from South Korea; Indian
-tariffs are an overlay, and diesel and production are synthetic. These are model
-estimates, not verified plant savings.*
+> **Estimates, not certified results.** The sample plant applies Indian tariffs to South Korean meter readings with synthetic diesel and production data. Model explanations are not proof of physical causes. See [data sources and limitations](#honest-data-disclosure) before quoting results.
 
 ## Quick start
 
-You need **Python 3.11 recommended** (the local suite also passes on Python 3.9),
-**Node 22.12+ within the Node 22 release line**, npm, and Make.
-No API key, paid service, or new metering hardware is required.
+Use **Python 3.11** (the CI version) or **3.12**, **Node 22.12 or later in the 22.x line**, npm and Make. No API key is required.
 
 ```bash
 git clone https://github.com/codebanditssss/carbontrace.git
@@ -59,10 +49,12 @@ make backend               # terminal 1: API at http://127.0.0.1:8010
 make frontend              # terminal 2: UI at http://127.0.0.1:5173
 ```
 
-Open **http://127.0.0.1:5173** and click **Load sample plant**. Follow
-**Waste → Fix → Report → Passport** to inspect waste, adjust the four levers, and download
-the report. The copilot works without an LLM key. See [DEMO.md](DEMO.md) for a
-three-minute walkthrough.
+Open **http://127.0.0.1:5173**. Choose one of two starting points:
+
+- **Explore sample plant** opens the built-in 2018 demo. Select a waste window, then try **Simulator**. Find waste recovery under **More options**. Choose **Create Carbon Passport** to save the scenario and compare it with the baseline.
+- **Upload CSV** lets you use your own data or [reproduce the example report](#reproduce-the-example-report) with a shorter seven-day dataset.
+
+If a previous analysis is available, **Open workspace** resumes it. Choose **Plant** to load different data.
 
 Already have the folder on your laptop? Start there instead of cloning again.
 The Makefile also uses `.tools/node/bin` when that existing local runtime is present;
@@ -72,8 +64,8 @@ that runtime is not committed to Git.
 
 | Layer | Technology |
 | --- | --- |
-| Web app | React 19, TypeScript, Vite 7, Tailwind CSS 4, Radix UI |
-| Charts and interaction | ECharts, Framer Motion |
+| Web app | React 19, TypeScript, Vite 7, Tailwind CSS 4, [Kumo UI](https://kumo-ui.com/) and Radix UI |
+| Charts and interaction | ECharts 6, Framer Motion and [Lenis](https://lenis.darkroom.engineering/) |
 | API and persistence | FastAPI, Pydantic, SQLite, local CSV storage |
 | Analysis | pandas, NumPy, XGBoost, scikit-learn, SHAP |
 | Reports and copilot | ReportLab PDF, offline English/Hinglish answers, optional OpenAI-compatible LLM |
@@ -85,7 +77,7 @@ flowchart LR
     API --> Store["SQLite and local files"]
     API --> Model["XGBoost and SHAP"]
     API --> Scenarios["Tariff, carbon and what-if engine"]
-    Scenarios --> Report["Carbon Passport PDF"]
+    Scenarios --> Report["Consumption report and Carbon Passport PDFs"]
     Scenarios --> Copilot["Grounded plant copilot"]
 ```
 
@@ -95,7 +87,7 @@ Read this before quoting any number from the demo.
 
 - **The demo load profile is not an Indian plant.** The one-click demo uses the UCI Steel Industry Energy Consumption dataset (id 851, CC BY 4.0): 35,040 readings at 15-minute intervals from a steel plant in Gwangyang, South Korea, for 2018.
 - **The Indian tariff and grid factor are an overlay.** The demo answers "what if this load profile ran in India", not "what an Indian plant emits".
-- **Diesel and production in the demo are synthetic samples.** The dataset has no DG log and no production sheet, so both are generated with a fixed seed and labelled `SYNTHETIC SAMPLE` in the sample files and `Synthetic sample` in the UI.
+- **Diesel and production in the demo are synthetic samples.** The dataset has no DG log or production sheet, so both are generated with a fixed seed.
 - **The dataset's own CO2 column is ignored.** Emissions are computed as kWh x grid factor and litres x diesel factor.
 - **Tariffs are simplified reference presets, not live rates.** Maharashtra, Tamil Nadu, and Gujarat presets include notes on omissions such as wheeling, FPPAS, seasonal rates and demand floors. The existing [research notes](research/real_data.md) record their source orders. Verify the current SERC order and your actual bill before relying on a rupee figure.
 - **CBAM remains illustrative.** Configured India defaults are 4.91 tCO2/t for CN 7326 and 4.27 for qualifying rolled/continuous-cast CN 7207; the project's [source notes](research/final_verification.md) describe the classification qualifications and dated certificate-price/FX inputs. Replace them with the user's exact CN subheading and supplier data. Nothing here is a live price feed or a compliance calculation.
@@ -112,9 +104,11 @@ backend/
   models/         pretrained demo artifacts (written by `python -m app.pretrain`)
   scripts/        fix_xgboost_libomp.sh
   tests/          pytest suites
-frontend/         React + Vite routed app (landing, plant, waste, fix, passport)
+frontend/
+  src/            React + Vite app, workspace routes, preferences and charts
+  public/         Factory illustrations, hourly CSV template and example PDF
 research/         Real-data values, source links and exact quotations
-docs/images/      Selected existing demo screenshots
+docs/images/      WattTrace screenshots and earlier demo captures
 .github/workflows/ GitHub Actions backend-test and frontend-build jobs
 Makefile          Setup, development and verification commands
 CONTRACT.md       module and HTTP contract used to build the app
@@ -147,7 +141,7 @@ The backend listens on **port 8010**. On startup it creates the SQLite tables, m
 - Health check: `curl http://127.0.0.1:8010/api/health`
 - `CARBONTRACE_DB=/path/to/file.db` moves the SQLite file (default `backend/data/carbontrace.db`).
 
-Storage is deliberately small: three SQLite tables (`uploads`, `analysis_runs`, `simulations`) hold metadata and summaries, uploaded CSVs are kept under `backend/data/uploads/`, and interval frames and model artifacts live in an in-memory cache that is rebuilt from those files after a restart. There is no login and no external service is required.
+Three SQLite tables (`uploads`, `analysis_runs`, `simulations`) hold metadata and summaries. Uploaded CSVs are kept under `backend/data/uploads/`. The backend rebuilds its in-memory cache from local files after a restart. The local development API does not require authentication. See [configuration and privacy](#configuration-and-privacy) for hosted access.
 
 The Carbon Passport PDF is drawn with **ReportLab**, without requiring a browser
 or a system Pango installation.
@@ -161,17 +155,7 @@ make typecheck             # frontend types only
 make build                 # frontend types and production bundle
 ```
 
-The local publication check on 17 December 2026 passed **180 backend tests** and
-the frontend production build on this Mac (Python 3.9.6, Node 22.24.0).
-The suite covers ingestion and invalid input, emissions, tariffs, simulation,
-XGBoost/SHAP, PDF generation, copilot fallback, and saved-scenario grounding.
-It includes real-module demo and CSV-upload API flows; it is not a browser test.
-Vite currently reports a non-blocking large-bundle warning.
-
-The first Ubuntu CI run exposed two Pandas 3 compatibility issues: timestamp
-precision and row-order-dependent ties in load labels. Ingestion now explicitly
-normalizes timestamps to nanoseconds, and categorical modes use a stable
-lexicographic tie-breaker. The existing regression tests are unchanged.
+The backend suite covers CSV validation, emissions, tariffs, simulation, XGBoost/SHAP, PDF generation, copilot fallback and saved scenarios. `make check` does not run a browser. To check the interface manually, follow the [example report walkthrough](#reproduce-the-example-report), change the chart range and download both PDFs.
 
 [GitHub Actions](.github/workflows/ci.yml) installs dependencies on a clean Ubuntu
 runner, pretrains the demo, runs backend tests on Python 3.11, and builds the
@@ -191,7 +175,23 @@ Open http://127.0.0.1:5173. The dev server proxies `/api` to the backend at `htt
 
 ## CSV template
 
-Download it from the app or from `GET /api/template.csv` (`backend/data/carbontrace_template.csv`, 14 days of sample rows). One row per interval, at a regular 15-minute or 60-minute step, with at least 7 days of data.
+Choose **Plant** to download a template. Use one row per interval, a consistent interval length and at least seven days of data.
+
+| Template | Coverage | Intended use |
+| --- | --- | --- |
+| [Hourly CSV](frontend/public/WattTrace-template.csv) | 7 days · 168 rows | Five columns for a first upload. This is the input for the [example PDF](frontend/public/WattTrace-example.pdf). |
+| [15-minute CSV](backend/data/carbontrace_template.csv) | 14 days · 1,344 rows | Includes power factor, shift and load type. Also available at `GET /api/template.csv`. |
+
+### Reproduce the example report
+
+1. Download the **Hourly CSV** above and select **Upload CSV** on the home page.
+2. Enter **Example Steel Works (sample data)**, **Pune, Maharashtra**, **Steel forgings**, the **MH** tariff and **40** for monthly value added in ₹ lakh.
+3. Drop the CSV into the upload area and choose **Upload and analyse**. Wait for the electricity chart to appear.
+4. Open **Report**, choose **1W**, then expand **Daily readings** to compare actual and expected kWh for 2–8 November 2026. Select **Download PDF** for the baseline and daily chart.
+
+This example uses its own sample data, not the one-click demo. The report normalises monthly totals; the graphs show recorded consumption for the selected period.
+
+### Column reference
 
 | Column | Required | Meaning |
 | --- | --- | --- |
@@ -249,15 +249,19 @@ All paths are under `/api`. Errors have the shape `{"detail": {"message": "...",
 | `GET /api/copilot/{upload_id}/brief` | English and Hinglish plant briefs grounded in computed results. |
 | `POST /api/copilot/{upload_id}/chat` | Data-grounded copilot chat; body contains `message` and optional `language`. |
 
-Example:
+Example (local API, using Python 3 to read the returned IDs):
 
 ```bash
-curl -s -X POST -F preset=uci_demo http://127.0.0.1:8010/api/upload
-curl -s -X POST http://127.0.0.1:8010/api/analyze/<upload_id>
-curl -s -X POST -H 'Content-Type: application/json' \
+api=http://127.0.0.1:8010/api
+upload_id=$(curl -fsS -F preset=uci_demo "$api/upload" |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["upload_id"])')
+curl -fsS -X POST "$api/analyze/$upload_id" -o analysis.json
+simulation_id=$(curl -fsS -H 'Content-Type: application/json' \
   -d '{"state": "MH", "shift_pct": 0, "pf_target": 0.99, "dg_cut_pct": 50, "save": true}' \
-  http://127.0.0.1:8010/api/simulate/<upload_id>
-curl -s -o passport.pdf "http://127.0.0.1:8010/api/passport/<upload_id>/pdf?simulation_id=<simulation_id>"
+  "$api/simulate/$upload_id" |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["simulation_id"])')
+curl -fsS -o passport.pdf "$api/passport/$upload_id/pdf?simulation_id=$simulation_id"
+curl -fsS -o consumption.pdf "$api/report/$upload_id/pdf?state=MH"
 ```
 
 ## AI copilot
@@ -278,22 +282,21 @@ Provider reference: [GMI LLM API](https://docs.gmicloud.ai/inference-engine/api-
 
 ## Appearance, profile and examples
 
-Use **Appearance settings** in the bottom navigation for Slate, Emerald or Amber,
-light/dark mode, Plain/Grid/Dots textures, and three text sizes. Preferences persist
-on the device. **Local demo sign-in** saves a name, email and optional plant/role
-on this device only. It is not secure authentication, cloud sync or API access control.
+Open **Appearance settings** using the sun or moon in the header. Choose **Ember**, **Forest** or **Amber**, switch between light and dark, pick **Plain**, **Grid**, **Dots** or **Hatch**, and set the text size to **Small**, **Default** or **Large**. Changes preview immediately and persist in this browser. The system's reduced-motion setting disables smooth scrolling and reduces animation.
 
-The separate **Report** page shows hourly, daily and tariff-zone consumption
-graphs with range controls, plus a downloadable PDF. The Carbon Passport remains
-a separate buyer-facing summary. Both exports are estimates, not certified reports.
+**Log in** opens an optional local profile for a name, email, plant and role. The plant name prefills new uploads. Anyone using the same browser can view the profile. **Sign out** clears the profile, not the analysis or appearance settings. This is separate from the hosted site's access password.
+
+![WattTrace consumption report in Forest dark mode with hourly actual and expected use, daily totals and tariff-zone shares](docs/images/watttrace-report.jpg)
+
+**Report** shows the baseline even after changing simulator controls. The **1W**, **1M**, **3M** and **All** controls change the graphs and daily table, not the PDF period. For a before-and-after comparison, use **Create Carbon Passport** in **Simulator**.
 
 - [CSV/template guide](docs/SAMPLE_DATA.md)
-- [Sample pack and example reports](examples/README.md)
-- [Example consumption PDF](examples/TonneTrace_Consumption_Report.pdf)
+- [WattTrace example consumption PDF](frontend/public/WattTrace-example.pdf)
+- [Additional sample files and earlier reports](examples/README.md)
 
 ## Configuration and privacy
 
-Set environment variables in the shell that starts the relevant server.
+WattTrace was previously called TonneTrace and CarbonTrace. The repository name, environment variables, API paths and storage keys retain their existing names for compatibility. Set environment variables in the shell that starts the relevant server.
 `make backend` also loads `backend/.env` when present. This file is ignored by Git.
 Direct uvicorn commands require `--env-file .env` to load it.
 
@@ -317,15 +320,16 @@ Direct uvicorn commands require `--env-file .env` to load it.
   computed plant facts and questions to that provider; get permission first.
 - Never put API keys in `VITE_*` variables: those values can enter browser bundles.
 - `.gitignore` excludes credentials, virtual environments, dependencies, build
-  outputs, trained models, uploaded CSVs, databases, and runtime PDFs. The deliberately
-  published example report in `examples/` contains only disclosed demonstration data.
+  outputs, trained models, uploaded CSVs, databases, and runtime PDFs. Only publish
+  demonstration data in `frontend/public/` or `examples/`.
 - Back up both the SQLite database and `backend/data/uploads/` if you need to
   preserve uploaded sessions; changing `CARBONTRACE_DB` does not move CSV storage.
 
 ## Protected free deployment
 
-See [deployment instructions](docs/DEPLOYMENT.md). The root `render.yaml` defines
+See [deployment instructions](docs/DEPLOYMENT.md). The root [Render blueprint](render.yaml) defines
 one **free** Docker web service, serving both frontend and API on one origin.
+Automatic deployment is off. After a push to `main`, deploy the desired commit manually in Render.
 Render generates a random access password. Every page, API route and static asset
 requires it; only the minimal `/healthz` probe is public. Missing credentials
 prevent the deployment entry point from starting.
@@ -346,16 +350,6 @@ device-local profile does not replace the server access password.
 | First launch is slower | The ignored demo model is trained locally when no artifact exists; run `make pretrain` first. |
 | Copilot says no LLM is configured | Expected: English/Hinglish offline answers need no key. |
 
-### Known dependency advisory
-
-`npm audit` reports one moderate ECharts advisory,
-[GHSA-fgmj-fm8m-jvvx](https://github.com/advisories/GHSA-fgmj-fm8m-jvvx).
-It affects the **Lines** series' default tooltip formatter. TonneTrace registers
-the distinct **Line** chart and supplies its own tooltip formatter, so it does not
-use the reported vulnerable path. The dependency remains flagged; moving to
-ECharts 6.1+ requires a major-version upgrade and chart regression verification.
-Do not run `npm audit fix --force` blindly.
-
 ## Data attribution and licensing
 
 The public meter dataset is **Steel Industry Energy Consumption**, by
@@ -368,4 +362,4 @@ software license has been selected in this repository.
 
 ## Out of scope
 
-No login or multi-tenant accounts, no hosted database and no deep-learning models. The analysis uses gradient-boosted (XGBoost) models with a robust z-score on the residual, plus an optional isolation forest.
+No individual server accounts, tenant isolation, hosted database or deep-learning models. The analysis uses gradient-boosted (XGBoost) models with a robust z-score on the residual, plus an optional isolation forest.

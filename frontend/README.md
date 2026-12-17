@@ -1,30 +1,40 @@
-# TonneTrace frontend
+# WattTrace frontend
 
-Per-tonne carbon and rupee-cost copilot for small Indian metal exporters. Zero hardware: one CSV of hourly meter data in, rupee + carbon waste windows out, with a lever simulator and a 1-page Carbon Passport PDF.
+WattTrace turns 15-minute or hourly meter readings into an electricity waste timeline, savings scenarios, a consumption report and a one-page Carbon Passport. See the [quick start](../README.md#quick-start) for the full app.
 
 ## Stack
 
 - Vite 7 + React 19 + TypeScript, Tailwind CSS v4 (`@tailwindcss/vite`)
-- shadcn/ui-style component layer in `src/components/ui/` (CVA variants + `cn()` from `src/lib/utils.ts`)
-- Radix UI primitives for every interactive element: Dialog (SHAP sheet, Plant copilot), Slider, Select, Switch, Tooltip, Popover, Tabs, Collapsible
-- lucide-react icons, framer-motion (route transitions, sheet slide-over, bar micro-animations, number tweening)
-- echarts 5 (waste timeline), react-router-dom 7 (routes)
+- [Kumo UI](https://kumo-ui.com/) buttons, inputs, sliders and switches, with app-specific styles in `src/design.css`
+- Radix UI dialogs, selects, tooltips, popovers, tabs and collapsibles
+- Lucide icons, Framer Motion transitions and Lenis scrolling. Reduced motion uses native scrolling.
+- ECharts 6 for waste and consumption graphs; React Router 7 with lazy-loaded analysis pages
 - Inter Variable + JetBrains Mono Variable (`@fontsource-variable/*`)
 
 ## Routes
 
-`/` landing → `/plant` (upload) → `/waste` (KPIs + timeline + SHAP drawer) → `/fix` (savings and controls) → `/report` (consumption graphs + PDF) → `/passport` (certificate + CBAM + PDF). `/profile` provides optional device-local sign-in. Steps without an upload redirect to `/plant`; a previous upload is restored from `sessionStorage`.
+| Route | Screen |
+| --- | --- |
+| `/` | Home, sample plant, sample report, upload and FAQ |
+| `/plant` | Plant details, state tariff, hourly and 15-minute CSV templates and upload |
+| `/waste` | Cost and carbon metrics, electricity timeline and ranked waste windows with SHAP explanations |
+| `/fix` | Savings simulator, recommended changes and scenario saving |
+| `/report` | Baseline graphs, peak hour, daily readings and PDF download |
+| `/passport` | Carbon Passport, optional saved scenario, illustrative CBAM comparison and PDF |
+| `/profile` | Optional profile stored in this browser |
+
+The app uses the upload ID in `sessionStorage` to restore an analysis from the API. When no upload is available, protected workspace routes redirect to `/plant`.
 
 ## Theme
 
-Light by default, with optional dark mode. Appearance settings offer Slate, Emerald and Amber accents, Plain/Grid/Dots textures, and Small/Default/Large text. Settings persist on this device. Semantic waste/savings colours remain distinct. No purple. Dense numbers use tabular JetBrains Mono (`.num`). Scrollbars are hidden globally.
+The header's sun or moon opens **Appearance settings**. Choose Ember, Forest or Amber; light or dark mode; Plain, Grid, Dots or Hatch; and Small, Default or Large text. `src/app/preferences.tsx` saves choices in `localStorage` and updates root attributes. The original `slate` and `emerald` storage values map to Ember and Forest. Canvas charts refresh when appearance changes.
 
 The local profile is not server authentication. It stores the entered profile only in localStorage and does not protect API access or provide multi-user isolation.
 
 ## AI copilot
 
 - `GET /api/copilot/status`, `GET /api/copilot/{upload_id}/brief`, `POST /api/copilot/{upload_id}/chat` (types in `src/api/types.ts`, methods in `src/api/client.ts`, deterministic mock equivalents in `src/api/mock.ts`).
-- `src/components/Copilot.tsx`: the floating "Ask AI" action (shown once an upload exists, hidden on the landing page) and the fixed-size "Plant copilot" Radix dialog. Enter sends, Shift+Enter adds a line, Esc closes. Each answer is stored on the question it belongs to, so slow responses cannot land under another prompt; a repeated identical prompt is ignored while the first is in flight.
+- `src/components/Copilot.tsx`: the header's **Ask AI** action appears outside the landing page once a plant is loaded. Enter sends, Shift+Enter adds a line, Esc closes. Each answer stays with its question even if responses arrive out of order.
 - The backend-written plant brief is the welcome content of the copilot panel, refreshed each time the panel opens. It used to be a card on `/waste`.
 - Answers and the brief are rendered exactly as returned. The UI never computes or reformats a figure, and shows an "LLM" badge only when the response says `llm_used: true`.
 - English/Hinglish is one preference (`lang` in `src/app/store.tsx`) shared by the fix actions, the brief and the copilot.
@@ -47,8 +57,8 @@ npm run preview  # serve the production build
 
 Timestamps from the API are naive plant-local ISO strings; always parse/format them as UTC (`parseNaive` in `src/lib/format.ts`).
 
-## Screenshots
+## Screenshots and sample data
 
-Selected existing demo captures are published in [`../docs/images/`](../docs/images/).
-The laptop's full `screenshots/` collection and generated PDFs are local-only and
-excluded from Git.
+[Desktop](../docs/images/watttrace-home.png) · [Mobile](../docs/images/watttrace-mobile.jpg) · [Consumption report](../docs/images/watttrace-report.jpg)
+
+The [hourly CSV](public/WattTrace-template.csv) and [matching PDF](public/WattTrace-example.pdf) are served from `public/`. Use the [example walkthrough](../README.md#reproduce-the-example-report) with the real backend to test both exports. Never put private plant data in `public/`.
