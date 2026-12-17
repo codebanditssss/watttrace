@@ -11,10 +11,10 @@ from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, 
 
 from . import config, tariff
 
-INK = colors.HexColor("#0f172a")
-MUTED = colors.HexColor("#475569")
-ACCENT = colors.HexColor("#047857")
-PALE = colors.HexColor("#f1f5f9")
+INK = colors.HexColor("#1c1c1a")
+MUTED = colors.HexColor("#575750")
+ACCENT = colors.HexColor("#db490c")
+PALE = colors.HexColor("#f3f3ef")
 WIDTH = A4[0] - 88
 
 
@@ -72,12 +72,12 @@ def render_consumption_pdf(data: dict, compress: bool = True) -> bytes:
     output = BytesIO()
     document = SimpleDocTemplate(
         output, pagesize=A4, rightMargin=44, leftMargin=44, topMargin=36, bottomMargin=42,
-        title="TonneTrace Consumption Report", author="TonneTrace", pageCompression=int(compress))
+        title="WattTrace Consumption Report", author="WattTrace", pageCompression=int(compress))
     baseline, bill = data["baseline"], data["bill"]
     monthly, plant, period = baseline["monthly"], data["plant"], data["period"]
     daily = data.get("daily") or []
     story = [
-        _p("TonneTrace", 12, True, ACCENT),
+        _p("WattTrace", 12, True, ACCENT),
         _p("Consumption report", 24, True),
         _p(plant["name"], 12, True),
         _p("%s | Tariff state: %s" % (plant.get("location", ""), data["state"]), color=MUTED),
@@ -125,7 +125,7 @@ def render_consumption_pdf(data: dict, compress: bool = True) -> bytes:
     if daily:
         recent = daily[-31:]
         story += [
-            PageBreak(), _p("TonneTrace", 12, True, ACCENT),
+            PageBreak(), _p("WattTrace", 12, True, ACCENT),
             _p("Daily grid consumption", 22, True),
             _p("%s to %s | Showing %d of %d days; period totals, not monthly-normalised." %
                (recent[0]["d"], recent[-1]["d"], len(recent), len(daily)), color=MUTED),
@@ -147,11 +147,15 @@ def render_consumption_pdf(data: dict, compress: bool = True) -> bytes:
 
     def footer(canvas, doc):
         canvas.saveState()
-        canvas.setStrokeColor(colors.HexColor("#cbd5e1"))
+        canvas.setStrokeColor(ACCENT)
+        canvas.setLineWidth(3)
+        canvas.line(48, A4[1] - 28, 78, A4[1] - 28)
+        canvas.setLineWidth(.6)
+        canvas.setStrokeColor(colors.HexColor("#deded8"))
         canvas.line(44, 32, A4[0] - 44, 32)
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(MUTED)
-        canvas.drawString(44, 20, "TonneTrace | Model estimate - not certified")
+        canvas.drawString(44, 20, "WattTrace (formerly TonneTrace) | Model estimate - not certified")
         canvas.drawRightString(A4[0] - 44, 20, "Page %d" % doc.page)
         canvas.restoreState()
 

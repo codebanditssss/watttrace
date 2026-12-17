@@ -80,10 +80,11 @@ export default function Passport() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[880px] px-5 pt-12 pb-32 sm:px-6">
+    <div className="mx-auto w-full max-w-[960px] px-5 pt-12 pb-32 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-slate-900">Carbon Passport</h1>
+          <p className="section-label">Emissions statement</p>
+          <h1>Carbon Passport</h1>
           <p className="mt-1 text-[13px] text-slate-500">
             {simId
               ? 'One page your buyer or bank can read, before and after your fixes.'
@@ -118,9 +119,9 @@ export default function Passport() {
           <Skeleton className="mt-4 h-24 w-full" />
         </Card>
       ) : (
-        <Card className="mt-6 overflow-hidden">
+        <Card className="document mt-6 overflow-hidden break-words">
           {/* Certificate head */}
-          <div className="border-b border-slate-200 px-6 py-5">
+          <div className="document-head border-b border-slate-200 px-6 py-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <Wordmark />

@@ -1,11 +1,12 @@
 import { useRef, useState, type DragEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, LoaderCircle, Upload } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Download, ArrowRight, LoaderCircle, Upload } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Card } from '../components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { ErrorState, Wordmark } from '../components/shared';
+import { ErrorState } from '../components/shared';
+import { usePreferences } from '../app/preferences';
 import { useStore } from '../app/store';
 import { api, ApiError } from '../api/client';
 import { cn } from '../lib/utils';
@@ -22,7 +23,8 @@ export default function Plant() {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
 
-  const [plantName, setPlantName] = useState('');
+  const { profile } = usePreferences();
+  const [plantName, setPlantName] = useState(profile?.plant ?? '');
   const [location_, setLocation_] = useState('');
   const [product, setProduct] = useState('');
   const [state, setState] = useState('MH');
@@ -85,30 +87,41 @@ export default function Plant() {
     setDemoBusy(true);
     try {
       await loadDemo();
-      navigate('/waste');
-    } catch {
+      navigate(from || '/waste');
+    } catch (e) {
+      setErr({ detail: e instanceof Error ? e.message : 'Try loading the sample again.' });
       setDemoBusy(false);
     }
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center px-6 pt-14 pb-40">
-      <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-slate-900">
-        <ArrowLeft className="size-3.5" /> Back
-      </Link>
-      <div className="mt-6">
-        <Wordmark />
+    <main className="mx-auto grid max-w-[1080px] items-start gap-8 px-5 pt-16 pb-32 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
+      <div className="lg:pt-5">
+        <p className="section-label">Plant setup</p>
+        <h1>{upload ? 'Change plant' : 'Add your plant'}</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{from ? 'Load a plant to open the selected tool.' : 'Use your existing meter readings to estimate energy costs and emissions.'}</p>
+        <div className="my-6 border-y border-slate-200 py-6">
+          <img src="/meter.webp" className="float-right ml-4 hidden h-24 sm:block" alt="" />
+          <h2 className="font-semibold">Prepare your CSV</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">Include at least 7 days of 15-minute or hourly readings. Replace the example values with your own.</p>
+          <div className="mt-4 flex flex-wrap gap-4 text-[13px] font-medium">
+            <a href="/WattTrace-template.csv" download className="flex items-center gap-1.5 hover:underline"><Download size={15} /> Hourly template</a>
+            <a href={api.templateUrl()} className="flex items-center gap-1.5 hover:underline"><Download size={15} /> 15-minute template</a>
+          </div>
+        </div>
+        <Button variant="outline" onClick={demo} disabled={demoBusy || busy}>
+          {demoBusy ? <LoaderCircle className="animate-spin" /> : null}
+          {demoBusy ? 'Loading…' : 'Explore sample plant'} <ArrowRight />
+        </Button>
       </div>
-      <h1 className="mt-5 text-[26px] font-semibold tracking-[-0.02em] text-slate-900">Your plant</h1>
-      <p className="mt-1.5 text-sm text-slate-600">Add your plant details and meter readings.</p>
-
-      <div className="mt-7 flex flex-col gap-4">
+      <Card className="flex min-w-0 flex-col gap-5 p-5 sm:p-8">
+        <h2 className="text-lg font-semibold">Plant details</h2>
         <label className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-slate-600">Plant name</span>
-          <Input value={plantName} onChange={(e) => setPlantName(e.target.value)} placeholder="e.g. Shree Fasteners, Pune" />
+          <Input aria-label="Plant name" value={plantName} onChange={(e) => setPlantName(e.target.value)} placeholder="e.g. Shree Fasteners, Pune" />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-slate-600">State tariff</span>
             <Select value={state} onValueChange={setState}>
@@ -126,18 +139,18 @@ export default function Plant() {
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-slate-600">Location</span>
-            <Input value={location_} onChange={(e) => setLocation_(e.target.value)} placeholder="City" />
+            <Input aria-label="Location" value={location_} onChange={(e) => setLocation_(e.target.value)} placeholder="City" />
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-slate-600">Product</span>
-            <Input value={product} onChange={(e) => setProduct(e.target.value)} placeholder="e.g. Fasteners" />
+            <Input aria-label="Product" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="e.g. Fasteners" />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-600">Value added, ₹ lakh/mo</span>
-            <Input value={valueAdded} onChange={(e) => setValueAdded(e.target.value)} inputMode="decimal" placeholder="e.g. 40" />
+            <span className="text-xs font-medium text-slate-600">Value added, ₹ lakh/mo *</span>
+            <Input aria-label="Value added, ₹ lakh/mo *" required value={valueAdded} onChange={(e) => setValueAdded(e.target.value)} inputMode="decimal" placeholder="e.g. 40" />
           </label>
         </div>
 
@@ -147,7 +160,10 @@ export default function Plant() {
           aria-label="Upload CSV"
           onClick={() => inputRef.current?.click()}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              inputRef.current?.click();
+            }
           }}
           onDragOver={(e) => {
             e.preventDefault();
@@ -156,19 +172,19 @@ export default function Plant() {
           onDragLeave={() => setDrag(false)}
           onDrop={onDrop}
           className={cn(
-            'flex cursor-pointer flex-col items-center gap-2 border-dashed px-4 py-9 text-center transition-colors',
+            'flex cursor-pointer flex-col items-center gap-2 border-dashed bg-slate-50 px-4 py-8 text-center transition-colors',
             drag ? 'border-slate-900 bg-slate-50' : 'hover:border-slate-400',
           )}
         >
-          <Upload className="size-5 text-slate-500" />
+          <Upload className="mb-1 size-6 text-[var(--signal)]" />
           {file ? (
-            <p className="num text-[13px] font-medium text-slate-900">{file.name}</p>
+            <p className="num max-w-full text-[13px] font-medium break-all text-slate-900">{file.name}</p>
           ) : (
             <p className="text-[13px] text-slate-600">
               Drop your CSV here, or <span className="font-medium text-slate-900 underline underline-offset-4">browse</span>
             </p>
           )}
-          <p className="text-[11px] text-slate-500">Use the CSV template below</p>
+          <p className="text-xs text-slate-500">{file ? 'Click to replace file' : 'Meter readings · CSV only'}</p>
           <input ref={inputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
         </Card>
 
@@ -191,7 +207,7 @@ export default function Plant() {
           </p>
         ) : null}
 
-        <Button size="lg" disabled={!file || !valueAddedOk || busy} onClick={submit}>
+        <Button size="lg" className="w-full" disabled={!file || !valueAddedOk || busy || demoBusy} onClick={submit}>
           {busy ? (
             <>
               <LoaderCircle className="animate-spin" /> Uploading…
@@ -203,26 +219,8 @@ export default function Plant() {
           )}
         </Button>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-          <div className="flex flex-wrap gap-4">
-          <a href={api.templateUrl()} className="transition-colors hover:text-slate-700">
-            CSV template
-          </a>
-          <a href="/api/samples/tonnetrace_sample" className="transition-colors hover:text-slate-700">Sample CSV</a>
-          </div>
-          {upload ? <span>A plant is already loaded</span> : null}
-        </div>
-
-        <div className="flex items-center gap-3 pt-1">
-          <span className="h-px flex-1 bg-slate-100" />
-          <span className="text-[11px] text-slate-500">or</span>
-          <span className="h-px flex-1 bg-slate-100" />
-        </div>
-        <Button variant="ghost" onClick={demo} disabled={demoBusy}>
-          {demoBusy ? <LoaderCircle className="animate-spin" /> : null}
-          {demoBusy ? 'Loading…' : 'Load the sample plant'}
-        </Button>
-      </div>
-    </div>
+        {upload && <p className="text-xs break-words text-slate-500">Current plant: {upload.plant.name}. Loading another plant replaces your current analysis.</p>}
+      </Card>
+    </main>
   );
 }

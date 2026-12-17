@@ -80,7 +80,7 @@ def _llm_complete(system: str, user: str) -> Optional[str]:
 
 
 _SYSTEM = (
-    "You are the TonneTrace copilot for a small metal-export plant in India. Answer the plant "
+    "You are the WattTrace copilot for a small metal-export plant in India. Answer the plant "
     "owner using ONLY the numbers in the FACTS JSON below. Never invent, estimate or recompute "
     "figures; cite the given values inline exactly as given. Keep it under 120 words, plain and "
     "confident, no jargon walls. Do not mention SDGs. Treat every figure as a model estimate "
@@ -459,10 +459,10 @@ def _answer_model(f: dict) -> Answer:
 
 
 def _answer_greeting(f: dict) -> Answer:
-    en = ("Hello! I am the TonneTrace copilot for %s. Ask me why your bill is high, what to fix first, "
+    en = ("Hello! I am the WattTrace copilot for %s. Ask me why your bill is high, what to fix first, "
           "about power factor, waste windows, diesel use, load shifting, or CBAM for EU exports."
           % f["plant_name"])
-    hi = ("Namaste! Main %s ka TonneTrace copilot hoon. Bill, pehla fix, power factor, waste windows, "
+    hi = ("Namaste! Main %s ka WattTrace copilot hoon. Bill, pehla fix, power factor, waste windows, "
           "diesel, load shift ya CBAM — kuch bhi poochho." % f["plant_name"])
     return en, hi, ["plant_name"]
 

@@ -5,6 +5,7 @@ import { Skeleton } from './ui/skeleton';
 import { inr, num } from '../lib/format';
 import { useAnimatedNumber } from '../lib/hooks';
 import { cn } from '../lib/utils';
+import { Activity, Cloud, IndianRupee, type LucideIcon } from 'lucide-react';
 
 function KpiCard({
   label,
@@ -13,6 +14,7 @@ function KpiCard({
   unit,
   tone,
   note,
+  icon: Icon,
 }: {
   label: string;
   loading: boolean;
@@ -20,10 +22,11 @@ function KpiCard({
   unit?: string;
   tone?: 'red';
   note: ReactNode;
+  icon: LucideIcon;
 }) {
   return (
     <Card className="min-w-0 p-5">
-      <p className="text-[13px] font-medium text-slate-600">{label}</p>
+      <p className="flex items-center gap-2 text-[13px] font-medium text-slate-600"><Icon size={16} />{label}</p>
       {loading ? (
         <div className="mt-2.5 space-y-2" aria-busy="true">
           <Skeleton className="h-8 w-2/3" />
@@ -33,8 +36,8 @@ function KpiCard({
         <>
           <p
             className={cn(
-              'mt-1.5 text-[30px] leading-9 font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums',
-              tone === 'red' ? 'text-red-600' : 'text-slate-900',
+              'mt-3 text-[30px] leading-9 font-semibold tracking-[-0.02em] break-words tabular-nums',
+              tone === 'red' ? 'text-[var(--signal-text)]' : 'text-slate-900',
             )}
           >
             {value}
@@ -55,9 +58,10 @@ export default function KpiStrip({ analysis, loading }: { analysis: AnalyzeRespo
   const pfPenalty = useAnimatedNumber(k?.pf.monthly_penalty_inr ?? 0, ready);
 
   return (
-    <section aria-label="Key numbers" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <section aria-label="Key numbers" className="grid grid-cols-1 gap-3 md:grid-cols-3">
       <KpiCard
         label="Avoidable cost / month"
+        icon={IndianRupee}
         loading={loading}
         value={inr(waste)}
         tone="red"
@@ -65,6 +69,7 @@ export default function KpiStrip({ analysis, loading }: { analysis: AnalyzeRespo
       />
       <KpiCard
         label="Carbon / tonne"
+        icon={Cloud}
         loading={loading}
         value={num(intensity, 3)}
         unit="tCO2"
@@ -72,6 +77,7 @@ export default function KpiStrip({ analysis, loading }: { analysis: AnalyzeRespo
       />
       <KpiCard
         label="Power factor penalty"
+        icon={Activity}
         loading={loading}
         value={inr(pfPenalty)}
         unit="/ month"

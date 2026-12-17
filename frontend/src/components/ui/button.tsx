@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Button as KumoButton } from '@cloudflare/kumo/components/button';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
@@ -34,8 +35,9 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : 'button';
-    return <Comp ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+    const styles = cn('action', buttonVariants({ variant, size }), className);
+    if (asChild) return <Slot ref={ref} className={styles} {...props} />;
+    return <KumoButton variant="ghost" ref={ref} className={styles} {...props} />;
   },
 );
 Button.displayName = 'Button';

@@ -49,13 +49,13 @@ export default function Report() {
         throw new Error(detail || `The report could not be downloaded (${response.status}). Please try again.`);
       }
       if (!response.headers.get('content-type')?.includes('application/pdf')) {
-        throw new Error('TonneTrace did not return a PDF. Please try again once the report service is available.');
+        throw new Error('WattTrace did not return a PDF. Please try again once the report service is available.');
       }
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `tonnetrace-consumption-${upload.upload_id}.pdf`;
+      anchor.download = `watttrace-consumption-${upload.upload_id}.pdf`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -86,10 +86,9 @@ export default function Report() {
     <div className="mx-auto w-full max-w-[1280px] min-w-0 px-5 pt-10 pb-32 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium tracking-wide text-slate-500">TonneTrace · baseline overview</p>
+          <p className="section-label">Baseline overview</p>
           <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-tight text-slate-900">Consumption report</h1>
-          <p className="mt-2 max-w-full text-sm break-words text-slate-600">{upload.plant.name}</p>
-          <p className="mt-1 text-xs text-slate-500">{fmtDate(upload.period.start)} – {fmtDate(upload.period.end)} · {state} tariff</p>
+          <p className="mt-2 max-w-full text-sm break-words text-slate-600">{upload.plant.name} · {fmtDate(upload.period.start)} – {fmtDate(upload.period.end)} · {state} tariff</p>
         </div>
         <div className="max-w-full">
           <Button onClick={download} disabled={downloading || USE_MOCK} aria-describedby={USE_MOCK ? 'report-mock-note' : undefined}>

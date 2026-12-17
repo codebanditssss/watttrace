@@ -101,7 +101,7 @@ async function errorFromResponse(res: Response): Promise<ApiError> {
     }
   } catch {
     if (res.status >= 500) {
-      message = `The CarbonTrace API is not responding (${res.status}). Is the backend running on port 8010?`;
+      message = `The WattTrace API is not responding (${res.status}). Is the backend running on port 8010?`;
     }
   }
   return new ApiError(res.status, message, errors);
@@ -113,7 +113,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     res = await fetch(`${API_BASE}${path}`, init);
   } catch (e) {
     if (isAbort(e)) throw e;
-    throw new ApiError(0, 'Cannot reach the CarbonTrace API. Check that the backend is running.');
+    throw new ApiError(0, 'Cannot reach the WattTrace API. Check that the backend is running.');
   }
   if (!res.ok) throw await errorFromResponse(res);
   return (await res.json()) as T;
@@ -168,7 +168,7 @@ const realApi: Api = {
     try {
       res = await fetch(realApi.passportPdfUrl(uploadId, query));
     } catch {
-      throw new ApiError(0, 'Cannot reach the CarbonTrace API. Check that the backend is running.');
+      throw new ApiError(0, 'Cannot reach the WattTrace API. Check that the backend is running.');
     }
     if (!res.ok) throw await errorFromResponse(res);
     return res.blob();

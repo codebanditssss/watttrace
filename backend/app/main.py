@@ -1,4 +1,4 @@
-"""TonneTrace HTTP API (CONTRACT section 6)."""
+"""WattTrace HTTP API (CONTRACT section 6)."""
 import importlib
 import json
 import logging
@@ -102,7 +102,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="TonneTrace API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="WattTrace API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

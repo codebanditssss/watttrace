@@ -25,7 +25,7 @@ SLATE = HexColor("#334155")
 MUTED = HexColor("#64748b")
 RULE = HexColor("#cbd5e1")
 TINT = HexColor("#f1f5f9")
-INDIGO = HexColor("#334155")
+INDIGO = HexColor("#b5400e")
 INDIGO_MID = HexColor("#94a3b8")
 INDIGO_TINT = HexColor("#f1f5f9")
 
@@ -175,7 +175,7 @@ def _header(pen: _Pen, data: dict) -> float:
     pen.box(0, PAGE_H - 7, PAGE_W, 7, fill=INDIGO)
 
     y = PAGE_H - 34
-    pen.text(MARGIN, y, "CARBON PASSPORT", SANS_B, 9, INDIGO, char_space=2.4)
+    pen.text(MARGIN, y, "WattTrace  /  CARBON PASSPORT", SANS_B, 9, INDIGO, char_space=1.3)
     name = _clean(plant.get("name") or "Unnamed plant")
     name_w = CONTENT_W - 190
     if stringWidth(name, SANS_B, 14) <= name_w:
@@ -563,7 +563,7 @@ def _footer(pen: _Pen, data: dict) -> None:
              "Model estimates on the supplied data. Not a certified or verified statement.",
              SANS_B, 7, INK)
     pen.text(MARGIN, FOOTER_RULE_Y - 21,
-             "TonneTrace Carbon Passport %s" % _clean(data.get("passport_id")), SANS, 6.5, MUTED,
+             "WattTrace | Formerly TonneTrace Carbon Passport | %s" % _clean(data.get("passport_id")), SANS, 6.5, MUTED,
              max_w=CONTENT_W - 60)
     pen.text(RIGHT, FOOTER_RULE_Y - 21, "Page 1 of 1", SANS, 6.5, MUTED, "right")
 
@@ -574,7 +574,7 @@ def _build(data: dict, compress: bool = True) -> Tuple[bytes, Dict[str, Any]]:
     c = rl_canvas.Canvas(buffer, pagesize=A4, pageCompression=1 if compress else 0)
     plant_name = _clean((data.get("plant") or {}).get("name") or "plant")
     c.setTitle("Carbon Passport - %s" % plant_name)
-    c.setAuthor("TonneTrace")
+    c.setAuthor("WattTrace")
     c.setSubject("Per-tonne Scope 1 and Scope 2 carbon intensity (model estimate)")
     pen = _Pen(c)
 

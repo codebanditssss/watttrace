@@ -3,7 +3,7 @@ import { createContext, useContext, useLayoutEffect, useState, type ReactNode } 
 export type Appearance = {
   theme: 'slate' | 'emerald' | 'amber';
   mode: 'light' | 'dark';
-  texture: 'plain' | 'grid' | 'dots';
+  texture: 'plain' | 'grid' | 'dots' | 'hatch';
   fontSize: 'small' | 'default' | 'large';
 };
 export type LocalProfile = { name: string; email: string; plant: string; role: string };
@@ -19,7 +19,7 @@ function storedAppearance(): Appearance {
   return {
     theme: ['slate', 'emerald', 'amber'].includes(saved?.theme ?? '') ? saved!.theme! : DEFAULTS.theme,
     mode: saved?.mode === 'dark' ? 'dark' : 'light',
-    texture: ['plain', 'grid', 'dots'].includes(saved?.texture ?? '') ? saved!.texture! : DEFAULTS.texture,
+    texture: ['plain', 'grid', 'dots', 'hatch'].includes(saved?.texture ?? '') ? saved!.texture! : DEFAULTS.texture,
     fontSize: ['small', 'default', 'large'].includes(saved?.fontSize ?? '') ? saved!.fontSize! : DEFAULTS.fontSize,
   };
 }

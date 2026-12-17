@@ -72,7 +72,8 @@ export default function Waste() {
     <div className="mx-auto w-full max-w-[1280px] px-5 pt-12 pb-36 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-slate-900">Where is the waste?</h1>
+          <p className="section-label">Plant analysis</p>
+          <h1>Electricity waste</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
             <span className="max-w-full truncate">{upload.plant.name}</span>
             <span className="text-slate-300">·</span>
@@ -129,6 +130,7 @@ export default function Waste() {
         <KpiStrip analysis={a} loading={firstLoading} />
       </div>
 
+      {analysis.error && a && <ErrorState title="Refresh failed — showing the previous analysis" detail={analysis.error.message} onRetry={retryAnalysis} />}
       {firstLoading ? (
         <>
           <p className="num mt-4 text-xs text-slate-500" role="status">

@@ -38,8 +38,9 @@ export default function Fix() {
   return (
     <div className="mx-auto w-full max-w-[1120px] px-5 pt-12 pb-36 sm:px-6">
       <header>
-        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-slate-900">What should I fix first?</h1>
-        <p className="mt-1.5 text-sm text-slate-600">Move a control and the savings update.</p>
+        <p className="section-label">Scenario planning</p>
+        <h1>Savings simulator</h1>
+        <p className="mt-2 text-sm text-slate-600">Adjust your plan to compare monthly costs and emissions against current use.</p>
       </header>
 
       <div className="mt-6">

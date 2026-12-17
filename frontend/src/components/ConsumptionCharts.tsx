@@ -55,16 +55,14 @@ function ReportChart({ build, label, empty }: {
     render();
     const resize = new ResizeObserver(() => chart.resize());
     resize.observe(el);
-    const appearance = new MutationObserver(render);
-    appearance.observe(document.documentElement, { attributes: true });
-    appearance.observe(document.body, { attributes: true });
-    return () => { resize.disconnect(); appearance.disconnect(); chart.dispose(); };
+    window.addEventListener('tonnetrace:appearance', render);
+    return () => { resize.disconnect(); window.removeEventListener('tonnetrace:appearance', render); chart.dispose(); };
   }, [build, empty]);
   return (
     <div className="relative min-w-0">
       <span ref={mutedRef} className="pointer-events-none absolute opacity-0 text-slate-500" aria-hidden />
       <span ref={lineRef} className="pointer-events-none absolute border-slate-200 opacity-0" aria-hidden />
-      <span ref={accentRef} className="pointer-events-none absolute text-emerald-600 opacity-0" aria-hidden />
+      <span ref={accentRef} className="pointer-events-none absolute text-[var(--signal)] opacity-0" aria-hidden />
       {empty ? (
         <div className="flex h-[300px] items-center justify-center px-5 text-center text-sm text-slate-500" role="status">
           No readings available for this range.
@@ -159,7 +157,7 @@ export default function ConsumptionCharts({ analysis, tariff }: {
       ],
     };
     return {
-      color: [p.accent, '#d97706', '#0ea5e9', p.muted],
+      color: [p.accent, '#7286cb', '#53b6b4', p.muted],
       tooltip: {
         trigger: 'item', confine: true, renderMode: 'richText',
         backgroundColor: p.surface, borderColor: p.line, textStyle: { color: p.text, fontSize: p.fontSize },
@@ -169,18 +167,20 @@ export default function ConsumptionCharts({ analysis, tariff }: {
       series: [{
         name: 'Grid consumption share', type: 'pie', radius: ['40%', '65%'], center: ['50%', '43%'],
         data: view.zones.map((d) => ({ ...d, value: Number(d.value.toFixed(2)) })),
-        label: { show: false }, emphasis: { label: { show: false }, scale: false },
+        label: { show: true, position: 'inside', formatter: (d: {percent: number}) => d.percent > 8 ? `${Math.round(d.percent)}%` : '', fontSize: p.fontSize, fontWeight: 600, color: '#151515', textBorderColor: '#ffffffaa', textBorderWidth: 2 },
         itemStyle: { borderWidth: 3, borderColor: p.surface },
       }],
     };
   }, [view]);
 
   const sum = view.actual.reduce((s, [, v]) => s + v, 0);
+  const peak = view.actual.reduce<[number, number] | null>((highest, point) =>
+    !highest || point[1] > highest[1] ? point : highest, null);
   return (
     <section className="mt-6 min-w-0 space-y-4" aria-label="Consumption graphs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Consumption over time</h2>
+          <h2 className="text-xl font-semibold text-slate-900">Consumption over time</h2>
           <p className="mt-1 text-xs text-slate-500">Latest available readings · plant-local time</p>
         </div>
         <div className="inline-flex max-w-full gap-1 rounded-lg border border-slate-200 bg-white p-1" role="group" aria-label="Report time range">
@@ -193,12 +193,20 @@ export default function ConsumptionCharts({ analysis, tariff }: {
         </div>
       </div>
       <Card data-report-panel className="min-w-0 overflow-hidden">
-        <div className="px-5 pt-5">
-          <h3 className="text-sm font-semibold text-slate-900">Hourly electricity consumption</h3>
-          <p className="mt-1 text-xs text-slate-500" aria-live="polite">
-            {num(sum)} kWh across {num(view.actual.length)} hourly readings
-            {view.actual.length ? ` · ${fmtDate(view.actual[0][0], false)} – ${fmtDate(view.actual[view.actual.length - 1][0], false)}` : ''}
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-5">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Hourly electricity consumption</h3>
+            <p className="mt-1 text-xs text-slate-500" aria-live="polite">
+              {num(sum)} kWh across {num(view.actual.length)} hourly readings
+              {view.actual.length ? ` · ${fmtDate(view.actual[0][0], false)} – ${fmtDate(view.actual[view.actual.length - 1][0], false)}` : ''}
+            </p>
+          </div>
+          {peak && (
+            <p className="text-xs text-slate-500">
+              Highest hour <strong className="mx-1 text-slate-900">{num(peak[1], 1)} kWh</strong>
+              {fmtDate(peak[0], false)}, {String(new Date(peak[0]).getUTCHours()).padStart(2, '0')}:00
+            </p>
+          )}
         </div>
         <ReportChart build={hourlyOption} empty={!view.actual.length} label="Hourly actual and model-expected grid electricity consumption in kWh" />
       </Card>
@@ -218,6 +226,31 @@ export default function ConsumptionCharts({ analysis, tariff }: {
           <ReportChart build={shareOption} empty={view.zones ? sum <= 0 : !view.daily.length} label={view.zones ? `Grid electricity share: ${view.zones.map((z) => `${z.name} ${num(z.value)} kWh`).join(', ')}` : 'Daily actual electricity use compared with model-expected consumption'} />
         </Card>
       </div>
+      {view.daily.length > 0 && (
+        <details className="panel rounded-xl border border-slate-200 bg-white text-sm">
+          <summary className="p-4 font-medium">Daily readings · {view.daily.length} days</summary>
+          <div className="max-h-80 overflow-auto" tabIndex={0} role="region" aria-label="Daily readings">
+            <table className="w-full text-right text-xs">
+              <thead className="sticky top-0 bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="p-3 text-left">Date</th>
+                  <th className="p-3">Actual kWh</th>
+                  <th className="p-3">Expected kWh</th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.daily.map(day => (
+                  <tr key={day.d} className="border-t border-slate-100">
+                    <th scope="row" className="p-3 text-left font-medium">{fmtDate(day.d)}</th>
+                    <td className="p-3">{num(day.actual, 1)}</td>
+                    <td className="p-3">{Number.isFinite(day.expected) ? num(day.expected, 1) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
     </section>
   );
 }

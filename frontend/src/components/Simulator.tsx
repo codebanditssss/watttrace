@@ -9,8 +9,8 @@ import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Skeleton } from './ui/skeleton';
-import { Slider } from './ui/slider';
-import { Switch } from './ui/switch';
+import { Slider } from '@cloudflare/kumo/components/slider';
+import { Switch } from '@cloudflare/kumo/components/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Disclosure, ErrorState, Segmented } from './shared';
 import { useStore, type LeverState, RECOMMENDED_LEVERS } from '../app/store';
@@ -169,13 +169,14 @@ function Lever({
         </span>
       </div>
       <Slider
-        className="mt-3"
-        value={[value]}
+        className="plan-slider mt-2"
+        getAriaLabel={() => label}
+        value={value}
         min={min}
         max={max}
         step={step}
         disabled={disabled}
-        onValueChange={([v]) => onChange(v)}
+        onValueChange={onChange}
       />
       <p
         className={cn(
@@ -520,7 +521,7 @@ export default function Simulator() {
         )}
       </div>
 
-      <Card className="min-w-0 p-5 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      <Card className="min-w-0 p-5 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <label className="flex flex-col gap-1.5">
           <span className="text-[13px] font-medium text-slate-900">State tariff</span>
           <Select value={state} onValueChange={setState}>

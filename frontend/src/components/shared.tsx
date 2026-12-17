@@ -9,16 +9,13 @@ import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 import { cn } from '../lib/utils';
 import type { TodZone } from '../api/types';
 
-export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
+export function Wordmark() {
   return (
-    <span
-      className={
-        size === 'lg'
-          ? 'text-[34px] font-bold tracking-[-0.03em] text-slate-900'
-          : 'text-[17px] font-bold tracking-[-0.02em] text-slate-900'
-      }
-    >
-      TonneTrace
+    <span className="wordmark">
+      <svg width="34" height="30" viewBox="0 0 34 30" fill="currentColor" aria-hidden>
+        <path d="M0 3h7l4 13L7 28zm10 0h7l4 13-4 12zm17 0h7l-8 25h-7z" />
+      </svg>
+      WattTrace
     </span>
   );
 }
