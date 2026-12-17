@@ -62,7 +62,28 @@ resources.
 Local fresh-process checks covered protected frontend, demo analysis, SHAP, PDF
 and a seven-day CSV trained live, with a 195.1 MiB peak on macOS. This is not a
 Linux-container measurement or a guarantee for arbitrary large CSVs or concurrent
-users. Remote build/runtime validation is still required.
+users.
+
+## Live verification — 17 December 2026
+
+Deployed at [tonnetrace.onrender.com](https://tonnetrace.onrender.com) on the free
+plan. The protected runtime build is commit
+[`c72a717`](https://github.com/codebanditssss/carbontrace/commit/c72a717abde04ade125cbd8a1d36321e312eb0f9).
+
+- Full local suite: 212 backend tests passed; frontend build passed.
+- Anonymous frontend and API: 401. Public minimal health probe: 200.
+- Authenticated frontend and compiled assets: 200.
+- Hosted demo upload, analysis, SHAP, saved simulation, consumption PDF and
+  passport PDF: passed.
+- Hosted seven-day CSV upload/live training and offline copilot: passed.
+- Authenticated HTTP workflow verification completed in 9.6 seconds.
+- Hosted browser sample-to-report navigation rendered report controls and graphs,
+  with no horizontal overflow at the available 869 px pane width and no runtime
+  errors. A hidden pane prevented a fresh screenshot/native visual review.
+
+The GMI key is not installed on Render. Cloud chat uses the offline engine until
+a working key is added privately to the service's Environment settings.
+Do not treat the device-local profile as a separate user account.
 
 References: [Render free services](https://render.com/docs/free),
 [Blueprint reference](https://render.com/docs/blueprint-spec).
