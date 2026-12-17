@@ -74,6 +74,10 @@ def _parse_timestamps(raw: pd.Series) -> pd.Series:
             continue
         if getattr(parsed.dt, "tz", None) is not None:
             parsed = parsed.dt.tz_localize(None)
+        try:
+            parsed = parsed.astype("datetime64[ns]")
+        except (ValueError, OverflowError):
+            continue
         bad = int(parsed.isna().sum())
         if bad == 0 and _is_regular(parsed):
             return parsed

@@ -166,6 +166,11 @@ XGBoost/SHAP, PDF generation, copilot fallback, and saved-scenario grounding.
 It includes real-module demo and CSV-upload API flows; it is not a browser test.
 Vite currently reports a non-blocking large-bundle warning.
 
+The first Ubuntu CI run exposed two Pandas 3 compatibility issues: timestamp
+precision and row-order-dependent ties in load labels. Ingestion now explicitly
+normalizes timestamps to nanoseconds, and categorical modes use a stable
+lexicographic tie-breaker. The existing regression tests are unchanged.
+
 [GitHub Actions](.github/workflows/ci.yml) installs dependencies on a clean Ubuntu
 runner, pretrains the demo, runs backend tests on Python 3.11, and builds the
 frontend on Node 22. It runs on pushes to `main` and pull requests.
@@ -290,6 +295,16 @@ The supplied commands do **not** automatically load a `.env` file.
 | Port already in use | Reuse the existing server instead of starting another copy. Defaults are 8010 and 5173. |
 | First launch is slower | The ignored demo model is trained locally when no artifact exists; run `make pretrain` first. |
 | Copilot says no LLM is configured | Expected: English/Hinglish offline answers need no key. |
+
+### Known dependency advisory
+
+`npm audit` reports one moderate ECharts advisory,
+[GHSA-fgmj-fm8m-jvvx](https://github.com/advisories/GHSA-fgmj-fm8m-jvvx).
+It affects the **Lines** series' default tooltip formatter. CarbonTrace registers
+the distinct **Line** chart and supplies its own tooltip formatter, so it does not
+use the reported vulnerable path. The dependency remains flagged; moving to
+ECharts 6.1+ requires a major-version upgrade and chart regression verification.
+Do not run `npm audit fix --force` blindly.
 
 ## Data attribution and licensing
 

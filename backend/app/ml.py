@@ -374,7 +374,7 @@ def _daypart(hour: int) -> str:
 
 def _mode(values) -> str:
     counts = pd.Series(values).astype(str).value_counts()
-    return str(counts.index[0]) if len(counts) else ""
+    return str(min(counts[counts == counts.max()].index)) if len(counts) else ""
 
 
 def _headline(start, end, actual: float, expected: float, load_type: str, idle: bool) -> str:

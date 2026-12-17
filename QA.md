@@ -13,6 +13,12 @@ intent variants. Those tests passed in the publication run. No new manual browse
 verification was performed during publication. The frontend build reports a
 non-blocking large-chunk warning.
 
+The first Ubuntu/Python 3.11 CI run installed Pandas 3 and exposed two additional
+failures in existing tests: canonical timestamps defaulted to microseconds, and
+tied categorical modes could change with input row order. The application now
+normalizes parsed timestamps to nanoseconds and breaks categorical-mode ties
+lexicographically. Existing test assertions were not weakened or modified.
+
 ## Historical report
 
 ## Verdict and isolation
