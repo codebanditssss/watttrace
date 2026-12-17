@@ -203,10 +203,13 @@ export default function Plant() {
           )}
         </Button>
 
-        <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="flex flex-wrap gap-4">
           <a href={api.templateUrl()} className="transition-colors hover:text-slate-700">
             CSV template
           </a>
+          <a href="/api/samples/tonnetrace_sample" className="transition-colors hover:text-slate-700">Sample CSV</a>
+          </div>
           {upload ? <span>A plant is already loaded</span> : null}
         </div>
 

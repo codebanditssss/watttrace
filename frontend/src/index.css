@@ -5,6 +5,83 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+:root {
+  --accent: #0f172a;
+  --accent-hover: #334155;
+  --accent-text: #ffffff;
+  --accent-soft: #e2e8f0;
+  --surface: #ffffff;
+  --canvas: #f8fafc;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --pattern: rgba(100, 116, 139, 0.065);
+  --font-scale: 1;
+}
+:root[data-theme="emerald"] {
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-soft: #d1fae5;
+}
+:root[data-theme="amber"] {
+  --accent: #92400e;
+  --accent-hover: #78350f;
+  --accent-soft: #fef3c7;
+}
+:root[data-mode="dark"] {
+  --surface: #18181b;
+  --canvas: #09090b;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: #3f3f46;
+  --pattern: rgba(244, 244, 245, 0.055);
+  --accent: #e4e4e7;
+  --accent-hover: #ffffff;
+  --accent-text: #18181b;
+  --accent-soft: #3f3f46;
+  /* Remap neutral utilities so existing pages and Radix portals share the palette. */
+  --color-white: #18181b;
+  --color-slate-50: #09090b;
+  --color-slate-100: #27272a;
+  --color-slate-200: #3f3f46;
+  --color-slate-300: #52525b;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #a1a1aa;
+  --color-slate-600: #d4d4d8;
+  --color-slate-700: #e4e4e7;
+  --color-slate-800: #f4f4f5;
+  --color-slate-900: #f4f4f5;
+  --color-red-50: #301416;
+  --color-red-100: #4c1d24;
+  --color-red-200: #7f1d1d;
+  --color-red-300: #f87171;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-emerald-50: #06291f;
+  --color-emerald-100: #064e3b;
+  --color-emerald-200: #065f46;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-amber-50: #2d2111;
+  --color-amber-100: #45300e;
+  --color-amber-200: #785016;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+}
+:root[data-mode="dark"][data-theme="emerald"] {
+  --accent: #6ee7b7;
+  --accent-hover: #a7f3d0;
+  --accent-soft: #064e3b;
+}
+:root[data-mode="dark"][data-theme="amber"] {
+  --accent: #fcd34d;
+  --accent-hover: #fde68a;
+  --accent-soft: #45300e;
+}
+:root[data-font-size="small"] { font-size: 14px; --font-scale: 0.875; }
+:root[data-font-size="large"] { font-size: 18px; --font-scale: 1.125; }
+
 html {
   scrollbar-width: none;
 }
@@ -17,8 +94,8 @@ html {
 
 body {
   margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-feature-settings: "cv11", "calt";
   -webkit-font-smoothing: antialiased;
@@ -26,9 +103,53 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-::selection {
-  background: rgba(15, 23, 42, 0.12);
+.app-shell {
+  background-color: var(--canvas);
+  background-attachment: fixed;
 }
+[data-texture="grid"] .app-shell {
+  background-image: linear-gradient(var(--pattern) 1px, transparent 1px), linear-gradient(90deg, var(--pattern) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+[data-texture="dots"] .app-shell {
+  background-image: radial-gradient(var(--pattern) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.primary-action {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+.primary-action:hover { background-color: var(--accent-hover); }
+.appearance-choice { transition: background-color 150ms, border-color 150ms; }
+input:checked + .appearance-choice {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+[data-mode="dark"] .text-white { color: #fafafa; }
+[data-mode="dark"] .bg-slate-900 { background-color: #3f3f46; }
+[data-mode="dark"] [data-radix-popper-content-wrapper] { color: var(--ink); }
+.step-nav { bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* Scale legacy fixed-size type as well as rem-based utilities, including portals. */
+@media (min-width: 640px) { :root .sm\:text-\[12px\] { font-size: calc(12px * var(--font-scale)); } }
+.text-\[10px\] { font-size: calc(10px * var(--font-scale)); }
+.text-\[11px\] { font-size: calc(11px * var(--font-scale)); }
+.text-\[13px\] { font-size: calc(13px * var(--font-scale)); }
+.text-\[15px\] { font-size: calc(15px * var(--font-scale)); }
+.text-\[17px\] { font-size: calc(17px * var(--font-scale)); }
+.text-\[26px\] { font-size: calc(26px * var(--font-scale)); }
+.text-\[28px\] { font-size: calc(28px * var(--font-scale)); }
+.text-\[30px\] { font-size: calc(30px * var(--font-scale)); }
+.text-\[34px\] { font-size: calc(34px * var(--font-scale)); }
+.text-\[36px\] { font-size: calc(36px * var(--font-scale)); }
+.text-\[40px\] { font-size: calc(40px * var(--font-scale)); }
+@media (min-width: 640px) { .sm\:text-\[52px\] { font-size: calc(52px * var(--font-scale)); } }
+@media (min-width: 640px) { .sm\:text-\[56px\] { font-size: calc(56px * var(--font-scale)); } }
 
 .num {
   font-family: var(--font-mono);

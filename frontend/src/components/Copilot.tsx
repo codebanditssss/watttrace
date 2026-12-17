@@ -232,7 +232,7 @@ export default function Copilot() {
       <SheetTrigger asChild>
         <Button
           variant="outline"
-          className="fixed right-5 bottom-[78px] z-30 h-10 rounded-full pr-4 pl-3.5 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.35)] sm:bottom-5"
+          className="fixed right-5 bottom-[104px] z-30 h-10 rounded-full pr-4 pl-3.5 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.35)] lg:bottom-5"
         >
           <Sparkles />
           Ask AI

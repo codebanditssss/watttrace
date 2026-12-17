@@ -1,17 +1,19 @@
-# CarbonTrace
+# TonneTrace
 
 [![CI](https://github.com/codebanditssss/carbontrace/actions/workflows/ci.yml/badge.svg)](https://github.com/codebanditssss/carbontrace/actions/workflows/ci.yml)
 
 **Find electricity waste. Compare rupee and carbon savings. Export a Carbon Passport.**
 
-CarbonTrace is a zero-hardware carbon and rupee-cost copilot for small Indian metal exporters. A plant uploads the interval data it already has (15-minute or hourly kWh, kVArh or power factor, DG diesel litres, tonnes produced) and gets:
+TonneTrace (formerly CarbonTrace) is a zero-hardware carbon and rupee-cost copilot for small Indian metal exporters. A plant uploads the interval data it already has (15-minute or hourly kWh, kVArh or power factor, DG diesel litres, tonnes produced) and gets:
 
 - its tCO2 per tonne, split into Scope 1 (DG diesel) and Scope 2 (grid electricity), and its monthly energy bill under an editable state tariff;
 - waste windows found by an XGBoost expected-load model, each priced in rupees and explained with SHAP ("Model attribution, not proven physical cause");
 - a live what-if simulator with four levers (load shift into solar hours, power factor correction, DG cut, waste recovery) and bilingual fix cards;
 - an illustrative CBAM default-versus-actual card using published India defaults and certificate-price inputs;
 - a data-grounded AI plant copilot with an English/Hinglish brief and chat;
-- a one-page Carbon Passport PDF.
+- a one-page Carbon Passport PDF and a separate consumption report with graphs and PDF export;
+- three colour themes, light/dark mode, subtle textures and adjustable text size;
+- an optional device-local profile, with no account required to use the app.
 
 The project targets one goal only: SDG 9, Target 9.4, indicator 9.4.1 (CO2 emission per unit of value added). The app reports it as kg CO2 per lakh INR of value added.
 
@@ -58,7 +60,7 @@ make frontend              # terminal 2: UI at http://127.0.0.1:5173
 ```
 
 Open **http://127.0.0.1:5173** and click **Load sample plant**. Follow
-**Waste → Fix → Passport** to inspect waste, adjust the four levers, and download
+**Waste → Fix → Report → Passport** to inspect waste, adjust the four levers, and download
 the report. The copilot works without an LLM key. See [DEMO.md](DEMO.md) for a
 three-minute walkthrough.
 
@@ -185,7 +187,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. The dev server proxies `/api` to the backend at `http://127.0.0.1:8010`, so start the backend first. The UI routes are `/` (landing), `/plant`, `/waste`, `/fix` and `/passport`; deep links restore the current upload when the backend still has it. `npm run build` type-checks and produces a production bundle. `npm run dev:mock` enables built-in demo responses, while the default mode uses the real backend.
+Open http://127.0.0.1:5173. The dev server proxies `/api` to the backend at `http://127.0.0.1:8010`, so start the backend first. The UI routes are `/` (landing), `/plant`, `/waste`, `/fix`, `/report`, `/passport` and `/profile`; deep links restore the current upload when the backend still has it. `npm run build` type-checks and produces a production bundle. `npm run dev:mock` enables built-in demo responses, while the default mode uses the real backend.
 
 ## CSV template
 
@@ -234,7 +236,7 @@ All paths are under `/api`. Errors have the shape `{"detail": {"message": "...",
 | `GET /api/health` | Liveness and whether the demo model is loaded. |
 | `GET /api/tariffs` | The three illustrative tariff presets and the selectable grid factors. |
 | `GET /api/template.csv` | The upload template. |
-| `GET /api/samples/{name}` | Sample files; `name` is `diesel_log` or `production_sheet`. |
+| `GET /api/samples/{name}` | Sample files; `name` is `diesel_log`, `production_sheet` or `tonnetrace_sample`. |
 | `POST /api/upload` | Multipart form: `preset=uci_demo` or a CSV in `file`, plus `plant_name`, `location`, `product`, `state` (`MH`, `TN`, `GJ`) and `value_added_lakh_per_month` (required for CSV uploads). Returns the baseline. |
 | `GET /api/uploads/{upload_id}` | Fetch an upload again. |
 | `POST /api/analyze/{upload_id}` | Expected-load model, waste windows, KPIs, hourly and daily series. The demo uses the pretrained model; CSV uploads train live. |
@@ -242,6 +244,7 @@ All paths are under `/api`. Errors have the shape `{"detail": {"message": "...",
 | `POST /api/simulate/{upload_id}` | Before and after scenarios, per-lever savings, fix cards and the CBAM card. `save: true` stores the scenario and returns a `simulation_id`. |
 | `GET /api/passport/{upload_id}` | Carbon Passport data; optional `simulation_id` and `cbam_year`. |
 | `GET /api/passport/{upload_id}/pdf` | The same passport as a one-page PDF. |
+| `GET /api/report/{upload_id}/pdf?state=MH` | Consumption report with baseline, bill and emissions; daily chart after analysis. |
 | `GET /api/copilot/status` | Whether an external LLM is configured. |
 | `GET /api/copilot/{upload_id}/brief` | English and Hinglish plant briefs grounded in computed results. |
 | `POST /api/copilot/{upload_id}/chat` | Data-grounded copilot chat; body contains `message` and optional `language`. |
@@ -261,16 +264,47 @@ curl -s -o passport.pdf "http://127.0.0.1:8010/api/passport/<upload_id>/pdf?simu
 
 The copilot works offline by default: a deterministic engine answers from the baseline, analysis and simulation facts already computed by the backend, in English or Roman-script Hinglish. It never calculates energy, tariff or carbon figures itself. To use an OpenAI-compatible LLM instead, set `CARBONTRACE_LLM_API_KEY`, optionally `CARBONTRACE_LLM_BASE_URL` (default `https://api.openai.com/v1`) and `CARBONTRACE_LLM_MODEL` (default `gpt-4o-mini`). LLM errors and timeouts fall back to the offline engine, so the demo does not depend on a network service.
 
+### GMI Cloud
+
+Copy `backend/.env.example` to `backend/.env`, add your own `GMI_CLOUD_API_KEY`,
+then restart with `make backend`. GMI takes precedence over the generic provider.
+Defaults are `https://api.gmi-serving.com/v1` and
+`deepseek-ai/DeepSeek-V3.1-Terminus`; override them with `GMI_CLOUD_BASE_URL`
+and `GMI_CLOUD_MODEL`. The key stays on the backend, never in the browser bundle.
+`GET /api/copilot/status` reports configuration, not provider availability.
+Each chat response reports `llm_used`; `false` means the offline engine answered.
+
+Provider reference: [GMI LLM API](https://docs.gmicloud.ai/inference-engine/api-reference/llm-api-reference).
+
+## Appearance, profile and examples
+
+Use **Appearance settings** in the bottom navigation for Slate, Emerald or Amber,
+light/dark mode, Plain/Grid/Dots textures, and three text sizes. Preferences persist
+on the device. **Local demo sign-in** saves a name, email and optional plant/role
+on this device only. It is not secure authentication, cloud sync or API access control.
+
+The separate **Report** page shows hourly, daily and tariff-zone consumption
+graphs with range controls, plus a downloadable PDF. The Carbon Passport remains
+a separate buyer-facing summary. Both exports are estimates, not certified reports.
+
+- [CSV/template guide](docs/SAMPLE_DATA.md)
+- [Sample pack and example reports](examples/README.md)
+- [Example consumption PDF](examples/TonneTrace_Consumption_Report.pdf)
+
 ## Configuration and privacy
 
 Set environment variables in the shell that starts the relevant server.
-The supplied commands do **not** automatically load a `.env` file.
+`make backend` also loads `backend/.env` when present. This file is ignored by Git.
+Direct uvicorn commands require `--env-file .env` to load it.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `CARBONTRACE_DB` | `backend/data/carbontrace.db` | Backend SQLite path. |
 | `CARBONTRACE_API` | `http://127.0.0.1:8010` | Backend target for the Vite proxy; set before starting Vite. |
 | `VITE_USE_MOCK` | unset | `1` enables UI mock mode, not real analysis. |
+| `GMI_CLOUD_API_KEY` | unset | Optional backend-only GMI credential; takes precedence. |
+| `GMI_CLOUD_BASE_URL` | `https://api.gmi-serving.com/v1` | GMI OpenAI-compatible base URL. |
+| `GMI_CLOUD_MODEL` | `deepseek-ai/DeepSeek-V3.1-Terminus` | GMI model identifier. |
 | `CARBONTRACE_LLM_API_KEY` | unset | Optional backend-only LLM credential. |
 | `CARBONTRACE_LLM_BASE_URL` | `https://api.openai.com/v1` | Optional OpenAI-compatible API base. |
 | `CARBONTRACE_LLM_MODEL` | `gpt-4o-mini` | Optional model name. |
@@ -281,7 +315,8 @@ The supplied commands do **not** automatically load a `.env` file.
   computed plant facts and questions to that provider; get permission first.
 - Never put API keys in `VITE_*` variables: those values can enter browser bundles.
 - `.gitignore` excludes credentials, virtual environments, dependencies, build
-  outputs, trained models, uploaded CSVs, databases, and generated PDFs.
+  outputs, trained models, uploaded CSVs, databases, and runtime PDFs. The deliberately
+  published example report in `examples/` contains only disclosed demonstration data.
 - Back up both the SQLite database and `backend/data/uploads/` if you need to
   preserve uploaded sessions; changing `CARBONTRACE_DB` does not move CSV storage.
 
@@ -300,7 +335,7 @@ The supplied commands do **not** automatically load a `.env` file.
 
 `npm audit` reports one moderate ECharts advisory,
 [GHSA-fgmj-fm8m-jvvx](https://github.com/advisories/GHSA-fgmj-fm8m-jvvx).
-It affects the **Lines** series' default tooltip formatter. CarbonTrace registers
+It affects the **Lines** series' default tooltip formatter. TonneTrace registers
 the distinct **Line** chart and supplies its own tooltip formatter, so it does not
 use the reported vulnerable path. The dependency remains flagged; moving to
 ECharts 6.1+ requires a major-version upgrade and chart regression verification.

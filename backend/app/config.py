@@ -9,6 +9,12 @@ UPLOADS_DIR = DATA_DIR / "uploads"
 MODELS_DIR = BACKEND_DIR / "models"
 DB_PATH = Path(os.environ.get("CARBONTRACE_DB", str(DATA_DIR / "carbontrace.db")))
 
+# Official OpenAI-compatible GMI Cloud API and documented text model:
+# https://docs.gmicloud.ai/model-quickstarts/text/deepseek-ai-deepseek-v3-1-terminus
+# Keys are read at request time in copilot.py; never include them in API responses.
+GMI_CLOUD_BASE_URL_DEFAULT = "https://api.gmi-serving.com/v1"
+GMI_CLOUD_MODEL_DEFAULT = "deepseek-ai/DeepSeek-V3.1-Terminus"
+
 UCI_RAW_CSV = RAW_DIR / "Steel_industry_data.csv"
 DEMO_ARTIFACTS_PATH = MODELS_DIR / "demo_artifacts.joblib"
 

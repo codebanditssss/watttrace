@@ -150,7 +150,7 @@ def parse_csv(content: bytes) -> Tuple[pd.DataFrame, List[str]]:
         errors.append("Missing reactive data: include a 'kvarh' column or a 'power_factor' column (at least one).")
     if errors:
         raise IngestError(
-            "The CSV does not match the CarbonTrace template.",
+            "The CSV does not match the TonneTrace template.",
             errors + ["Expected columns: %s." % ", ".join(config.UPLOAD_TEMPLATE_COLUMNS)],
         )
     if len(raw) == 0:
@@ -256,7 +256,7 @@ def parse_csv(content: bytes) -> Tuple[pd.DataFrame, List[str]]:
     if step not in ALLOWED_INTERVALS:
         raise IngestError(
             "Readings must be at a regular 15-minute or 60-minute interval.",
-            ["The most common gap between rows is %g minutes; CarbonTrace needs 15-minute or hourly readings." % step])
+            ["The most common gap between rows is %g minutes; TonneTrace needs 15-minute or hourly readings." % step])
     interval = int(step)
     off_grid = (minutes % interval) != 0
     if off_grid.any():

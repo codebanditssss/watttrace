@@ -15,7 +15,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     ref={ref}
-    className={cn('ct-fade-in fixed inset-0 z-40 bg-slate-900/25 backdrop-blur-[2px]', className)}
+    className={cn('ct-fade-in fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]', className)}
     {...props}
   />
 ));

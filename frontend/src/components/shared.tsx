@@ -18,7 +18,7 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
           : 'text-[17px] font-bold tracking-[-0.02em] text-slate-900'
       }
     >
-      CarbonTrace
+      TonneTrace
     </span>
   );
 }

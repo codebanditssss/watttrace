@@ -29,7 +29,7 @@ export default function Landing() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-6 py-16">
+    <div className="flex min-h-dvh flex-col items-center justify-center px-6 pt-16 pb-36">
       <motion.div {...rise} transition={t(0)}>
         <Wordmark />
       </motion.div>
@@ -58,6 +58,7 @@ export default function Landing() {
       <motion.p {...rise} transition={t(0.24)} className="mt-8 text-center text-[13px] text-slate-500">
         Works with the meter readings you already have. No new hardware.
       </motion.p>
+      <Link to="/profile" className="mt-4 text-xs text-slate-500 underline underline-offset-4">Optional local demo sign-in</Link>
     </div>
   );
 }

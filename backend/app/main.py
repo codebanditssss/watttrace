@@ -1,4 +1,4 @@
-"""CarbonTrace HTTP API (CONTRACT section 6)."""
+"""TonneTrace HTTP API (CONTRACT section 6)."""
 import importlib
 import json
 import logging
@@ -32,6 +32,7 @@ CSV_DATA_NOTES = [
 SAMPLE_FILES = {
     "diesel_log": "sample_diesel_log.csv",
     "production_sheet": "sample_production_sheet.csv",
+    "tonnetrace_sample": "tonnetrace_sample_upload.csv",
 }
 TEMPLATE_FILE = "carbontrace_template.csv"
 MAX_DERIVED_VALUES = 16
@@ -101,7 +102,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="CarbonTrace API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="TonneTrace API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -1076,6 +1077,36 @@ def copilot_brief(upload_id: str):
 @app.post("/api/copilot/{upload_id}/chat")
 def copilot_chat(upload_id: str, body: CopilotChatRequest):
     return copilot.chat(_copilot_facts(_entry(upload_id)), body.message, body.language)
+
+
+@app.get("/api/report/{upload_id}/pdf")
+def consumption_report_pdf(upload_id: str, state: str = Query(default="MH")):
+    entry = _entry(upload_id)
+    state = state.upper()
+    tariff = _tariff(state)
+    # Reuse the same baseline and billing functions as upload/simulation, without
+    # applying any saved what-if plan or making an LLM/network call.
+    with entry.lock:
+        data = {
+            "plant": entry.meta["plant"],
+            "period": entry.meta["period"],
+            "interval_minutes": entry.interval_minutes,
+            "state": state,
+            "baseline": entry.meta["baseline"],
+            "bill": tariff_mod.compute_bill(entry.df, tariff, interval_minutes=entry.interval_minutes),
+            "tariff": tariff,
+            "daily": _series_and_daily(entry)["daily"] if entry.artifacts is not None else [],
+            "data_notes": _data_notes(entry.meta),
+        }
+    renderer = _require("report")
+    try:
+        pdf = renderer.render_consumption_pdf(data)
+    except Exception:
+        log.exception("Consumption report rendering failed for upload %s", upload_id)
+        raise api_error(500, "The consumption report PDF could not be generated.")
+    return Response(content=pdf, media_type="application/pdf", headers={
+        "Content-Disposition": 'attachment; filename="TonneTrace_Consumption_Report.pdf"',
+    })
 
 
 @app.get("/api/passport/{upload_id}/pdf")

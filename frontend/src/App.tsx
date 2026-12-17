@@ -11,6 +11,10 @@ import Plant from './pages/Plant';
 import Waste from './pages/Waste';
 import Fix from './pages/Fix';
 import Passport from './pages/Passport';
+import Report from './pages/Report';
+import Profile from './pages/Profile';
+import { PreferencesProvider } from './app/preferences';
+import AppearanceSettings from './components/AppearanceSettings';
 
 function RequireUpload({ children }: { children: ReactNode }) {
   const { upload, restoring } = useStore();
@@ -28,7 +32,7 @@ function RoutedPages() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="sync" initial={false}>
       <motion.div
         key={location.pathname}
         initial={{ opacity: 0, y: 8 }}
@@ -41,6 +45,8 @@ function RoutedPages() {
           <Route path="/plant" element={<Plant />} />
           <Route path="/waste" element={<RequireUpload><Waste /></RequireUpload>} />
           <Route path="/fix" element={<RequireUpload><Fix /></RequireUpload>} />
+          <Route path="/report" element={<RequireUpload><Report /></RequireUpload>} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/passport" element={<RequireUpload><Passport /></RequireUpload>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -51,20 +57,23 @@ function RoutedPages() {
 
 function Shell() {
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-800">
+    <div className="app-shell min-h-dvh text-slate-800">
       <RoutedPages />
       <StepNav />
       <Copilot />
+      <AppearanceSettings />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <TooltipProvider delayDuration={200}>
-      <StoreProvider>
-        <Shell />
-      </StoreProvider>
-    </TooltipProvider>
+    <PreferencesProvider>
+      <TooltipProvider delayDuration={200}>
+        <StoreProvider>
+          <Shell />
+        </StoreProvider>
+      </TooltipProvider>
+    </PreferencesProvider>
   );
 }

@@ -13,6 +13,7 @@ from typing import List, Optional, Tuple
 
 import httpx
 
+from . import config
 from . import tariff as _tariff_mod
 
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
@@ -29,6 +30,11 @@ Answer = Tuple[str, str, List[str]]
 # --------------------------------------------------------------------------------------------
 
 def llm_settings() -> Tuple[str, str, str]:
+    gmi_key = os.environ.get("GMI_CLOUD_API_KEY", "").strip()
+    if gmi_key:
+        base = os.environ.get("GMI_CLOUD_BASE_URL", "").strip() or config.GMI_CLOUD_BASE_URL_DEFAULT
+        model = os.environ.get("GMI_CLOUD_MODEL", "").strip() or config.GMI_CLOUD_MODEL_DEFAULT
+        return gmi_key, base.rstrip("/"), model
     key = os.environ.get("CARBONTRACE_LLM_API_KEY", "").strip()
     base = (os.environ.get("CARBONTRACE_LLM_BASE_URL", "").strip() or DEFAULT_BASE_URL).rstrip("/")
     model = os.environ.get("CARBONTRACE_LLM_MODEL", "").strip() or DEFAULT_MODEL
@@ -48,7 +54,8 @@ def provider_for(base_url: str) -> str:
 
 def status() -> dict:
     key, base, _model = llm_settings()
-    return {"llm_configured": bool(key), "provider": provider_for(base) if key else None}
+    provider = "gmi-cloud" if os.environ.get("GMI_CLOUD_API_KEY", "").strip() else provider_for(base)
+    return {"llm_configured": bool(key), "provider": provider if key else None}
 
 
 def _llm_complete(system: str, user: str) -> Optional[str]:
@@ -73,7 +80,7 @@ def _llm_complete(system: str, user: str) -> Optional[str]:
 
 
 _SYSTEM = (
-    "You are the CarbonTrace copilot for a small metal-export plant in India. Answer the plant "
+    "You are the TonneTrace copilot for a small metal-export plant in India. Answer the plant "
     "owner using ONLY the numbers in the FACTS JSON below. Never invent, estimate or recompute "
     "figures; cite the given values inline exactly as given. Keep it under 120 words, plain and "
     "confident, no jargon walls. Do not mention SDGs. Treat every figure as a model estimate "
@@ -452,10 +459,10 @@ def _answer_model(f: dict) -> Answer:
 
 
 def _answer_greeting(f: dict) -> Answer:
-    en = ("Hello! I am the CarbonTrace copilot for %s. Ask me why your bill is high, what to fix first, "
+    en = ("Hello! I am the TonneTrace copilot for %s. Ask me why your bill is high, what to fix first, "
           "about power factor, waste windows, diesel use, load shifting, or CBAM for EU exports."
           % f["plant_name"])
-    hi = ("Namaste! Main %s ka CarbonTrace copilot hoon. Bill, pehla fix, power factor, waste windows, "
+    hi = ("Namaste! Main %s ka TonneTrace copilot hoon. Bill, pehla fix, power factor, waste windows, "
           "diesel, load shift ya CBAM — kuch bhi poochho." % f["plant_name"])
     return en, hi, ["plant_name"]
 

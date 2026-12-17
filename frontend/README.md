@@ -1,4 +1,4 @@
-# CarbonTrace frontend
+# TonneTrace frontend
 
 Per-tonne carbon and rupee-cost copilot for small Indian metal exporters. Zero hardware: one CSV of hourly meter data in, rupee + carbon waste windows out, with a lever simulator and a 1-page Carbon Passport PDF.
 
@@ -13,11 +13,13 @@ Per-tonne carbon and rupee-cost copilot for small Indian metal exporters. Zero h
 
 ## Routes
 
-`/` landing → `/plant` (upload) → `/waste` (3 KPIs + electricity-use chart + top 5 waste windows + SHAP drawer) → `/fix` (monthly savings, bill before/after, top actions, controls) → `/passport` (certificate + CBAM + PDF). Steps without an upload redirect to `/plant`; a previous upload is restored from `sessionStorage`.
+`/` landing → `/plant` (upload) → `/waste` (KPIs + timeline + SHAP drawer) → `/fix` (savings and controls) → `/report` (consumption graphs + PDF) → `/passport` (certificate + CBAM + PDF). `/profile` provides optional device-local sign-in. Steps without an upload redirect to `/plant`; a previous upload is restored from `sessionStorage`.
 
 ## Theme
 
-Light only. Off-white canvas (`#f8fafc`), white cards with 1px slate-200 borders and restrained shadows, slate-900 body text and dark slate primary buttons. Colour carries meaning: slate for everything neutral, emerald only for savings and positive change, amber and red only for waste and penalties. No purple anywhere. Dense numbers use tabular JetBrains Mono (`.num`); headline figures use Inter with tabular numerals. Scrollbars are hidden globally.
+Light by default, with optional dark mode. Appearance settings offer Slate, Emerald and Amber accents, Plain/Grid/Dots textures, and Small/Default/Large text. Settings persist on this device. Semantic waste/savings colours remain distinct. No purple. Dense numbers use tabular JetBrains Mono (`.num`). Scrollbars are hidden globally.
+
+The local profile is not server authentication. It stores the entered profile only in localStorage and does not protect API access or provide multi-user isolation.
 
 ## AI copilot
 

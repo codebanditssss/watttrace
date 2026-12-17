@@ -1,4 +1,30 @@
-# CarbonTrace independent backend acceptance QA
+# TonneTrace acceptance QA
+
+## Feature release verification — 17 December 2026
+
+- Final `make check`: **192 backend tests passed in 36.85 seconds**; TypeScript
+  and Vite production build passed. Existing large-bundle warning remains
+  (main JavaScript 1,306 kB uncompressed).
+- New sample: 168 continuous hourly intervals over seven days; live upload,
+  analysis and simulation returned 200. Both inserted waste windows detected.
+  PF reconciliation maximum error 4.765e-7. Values are synthetic; weak held-out
+  R² (0.1298) is disclosed in the example report.
+- Live consumption PDFs returned 200, PDF signatures and two pages for MH, TN
+  and GJ. Unknown upload returned 404. Template and sample downloads returned 200.
+  The real report download button completed without a page error.
+- Report rendered three canvas graphs. Browser interactions exercised appearance
+  labels and verified persistence after reload (Amber/Dark/Dots/Small).
+  Local profile save/reload/sign-out and guarded report navigation passed.
+  Worker checks covered profile overflow across 162 appearance/viewport combinations
+  at 390/1024/1440 px, and report layout at all three widths.
+- GMI provider status returned `gmi-cloud`; live completion returned **HTTP 522**.
+  Actual chat returned `llm_used: false` with a grounded offline answer. Successful
+  GMI generation is not verified. Mocked success/error/timeout tests passed.
+- The temporary credential is in ignored `backend/.env`, never a frontend variable
+  or tracked file. No credential appears in this report.
+- Embedded browser pane was hidden. DOM interactions and computed styles were
+  verified; current visible screenshots and native pointer/keyboard visual review
+  remain unverified. No browser runtime errors were reported.
 
 ## Publication regression check — 17 December 2026
 

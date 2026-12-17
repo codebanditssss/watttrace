@@ -14,6 +14,7 @@ import { fmtDate, fmtDateTime, fmtHours, inr, num, parseNaive, signedNum } from 
 import { Card } from './ui/card';
 import { Disclosure, Segmented } from './shared';
 import { cn } from '../lib/utils';
+import { usePreferences } from '../app/preferences';
 
 echarts.use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, MarkAreaComponent, AxisPointerComponent, CanvasRenderer]);
 
@@ -22,8 +23,6 @@ const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
 const SANS = '"Inter Variable", ui-sans-serif, system-ui, sans-serif';
 const TOP_WINDOWS = 5;
 
-const ACTUAL_COLOR = '#0f172a';
-const EXPECTED_COLOR = '#94a3b8';
 
 type RangeKey = '1W' | '1M' | '3M' | 'All';
 const RANGE_DAYS: Record<RangeKey, number | null> = { '1W': 7, '1M': 30, '3M': 91, All: null };
@@ -84,6 +83,11 @@ export function WasteTimeline({
   onSelect: (id: number) => void;
   focus: { id: number; nonce: number } | null;
 }) {
+  const { appearance } = usePreferences();
+  const dark = appearance.mode === 'dark';
+  const fontScale = appearance.fontSize === 'large' ? 1.125 : appearance.fontSize === 'small' ? 0.875 : 1;
+  const ACTUAL_COLOR = dark ? '#f4f4f5' : '#0f172a';
+  const EXPECTED_COLOR = dark ? '#a1a1aa' : '#94a3b8';
   const elRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const [view, setView] = useState<View | null>(null);
@@ -176,8 +180,8 @@ export function WasteTimeline({
 
     const row = (swatch: string, label: string, value: string, strong = false) =>
       `<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:3px">` +
-      `<span style="display:inline-flex;align-items:center;gap:6px;color:#64748b">${swatch}${label}</span>` +
-      `<span style="font-family:${MONO};font-variant-numeric:tabular-nums;color:${strong ? '#dc2626' : '#0f172a'};font-weight:${strong ? 600 : 500}">${value}</span></div>`;
+      `<span style="display:inline-flex;align-items:center;gap:6px;color:${dark ? '#a1a1aa' : '#64748b'}">${swatch}${label}</span>` +
+      `<span style="font-family:${MONO};font-variant-numeric:tabular-nums;color:${strong ? (dark ? '#f87171' : '#dc2626') : (dark ? '#f4f4f5' : '#0f172a')};font-weight:${strong ? 600 : 500}">${value}</span></div>`;
     const line = (c: string, dashed = false) =>
       `<span style="width:10px;height:0;border-top:2px ${dashed ? 'dashed' : 'solid'} ${c};border-radius:2px;display:inline-block"></span>`;
 
@@ -190,11 +194,11 @@ export function WasteTimeline({
         trigger: 'axis',
         confine: true,
         axisPointer: { type: 'line', lineStyle: { color: 'rgba(15,23,42,0.35)', type: 'dashed' } },
-        backgroundColor: '#ffffff',
-        borderColor: '#e2e8f0',
+        backgroundColor: (dark ? '#18181b' : '#ffffff'),
+        borderColor: (dark ? '#3f3f46' : '#e2e8f0'),
         borderWidth: 1,
         padding: [8, 10],
-        textStyle: { color: '#0f172a', fontSize: 12, fontFamily: SANS },
+        textStyle: { color: (dark ? '#f4f4f5' : '#0f172a'), fontSize: 12 * fontScale, fontFamily: SANS },
         extraCssText: 'box-shadow:0 16px 40px -12px rgba(15,23,42,0.22);border-radius:10px;',
         formatter: (raw: unknown) => {
           const list = (Array.isArray(raw) ? raw : [raw]) as { seriesId?: string; value?: [number, number] }[];
@@ -205,12 +209,12 @@ export function WasteTimeline({
           const delta = a.value[1] - e.value[1];
           const w = parsedRef.current.find((x) => t >= x.s && t < x.e);
           return (
-            `<div style="min-width:190px"><div style="font-weight:600;font-size:12px;color:#0f172a">${fmtDateTime(t, true)}</div>` +
+            `<div style="min-width:190px"><div style="font-weight:600;font-size:${12 * fontScale}px;color:${dark ? '#f4f4f5' : '#0f172a'}">${fmtDateTime(t, true)}</div>` +
             row(line(ACTUAL_COLOR), 'Actual', `${num(a.value[1], 1)} kWh`) +
             row(line(EXPECTED_COLOR, true), 'Expected', `${num(e.value[1], 1)} kWh`) +
             row('', 'Difference', `${signedNum(delta, 1)} kWh`, delta > 0 && !!w) +
             (w
-              ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;color:#b91c1c;font-size:11px;font-weight:600">Waste · ${inr(w.inr)} · click to see why</div>`
+              ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;color:${dark ? '#fca5a5' : '#b91c1c'};font-size:${11 * fontScale}px;font-weight:600">Waste · ${inr(w.inr)} · click to see why</div>`
               : '') +
             `</div>`
           );
@@ -220,18 +224,18 @@ export function WasteTimeline({
         type: 'time',
         min: t0,
         max: tEnd,
-        axisLine: { lineStyle: { color: '#cbd5e1' } },
+        axisLine: { lineStyle: { color: (dark ? '#52525b' : '#cbd5e1') } },
         axisTick: { show: false },
-        axisLabel: { color: '#64748b', fontSize: 11, hideOverlap: true },
+        axisLabel: { color: (dark ? '#a1a1aa' : '#64748b'), fontSize: 11 * fontScale, hideOverlap: true },
         splitLine: { show: false },
       },
       yAxis: {
         type: 'value',
         name: 'kWh',
         nameGap: 12,
-        nameTextStyle: { color: '#64748b', fontSize: 11, align: 'right' },
-        axisLabel: { color: '#64748b', fontSize: 11, fontFamily: MONO },
-        splitLine: { lineStyle: { color: '#f1f5f9' } },
+        nameTextStyle: { color: (dark ? '#a1a1aa' : '#64748b'), fontSize: 11 * fontScale, align: 'right' },
+        axisLabel: { color: (dark ? '#a1a1aa' : '#64748b'), fontSize: 11 * fontScale, fontFamily: MONO },
+        splitLine: { lineStyle: { color: (dark ? '#27272a' : '#f1f5f9') } },
         splitNumber: 4,
       },
       dataZoom: [
@@ -256,18 +260,18 @@ export function WasteTimeline({
           bottom: 14,
           left: 48,
           right: 16,
-          borderColor: '#e2e8f0',
-          backgroundColor: '#f8fafc',
+          borderColor: (dark ? '#3f3f46' : '#e2e8f0'),
+          backgroundColor: (dark ? '#09090b' : '#f8fafc'),
           fillerColor: 'rgba(15,23,42,0.06)',
-          dataBackground: { lineStyle: { color: '#cbd5e1', width: 0.6 }, areaStyle: { color: 'rgba(148,163,184,0.22)' } },
-          selectedDataBackground: { lineStyle: { color: '#64748b', width: 0.6 }, areaStyle: { color: 'rgba(100,116,139,0.28)' } },
+          dataBackground: { lineStyle: { color: (dark ? '#52525b' : '#cbd5e1'), width: 0.6 }, areaStyle: { color: 'rgba(148,163,184,0.22)' } },
+          selectedDataBackground: { lineStyle: { color: (dark ? '#a1a1aa' : '#64748b'), width: 0.6 }, areaStyle: { color: 'rgba(100,116,139,0.28)' } },
           handleSize: '90%',
-          handleStyle: { color: '#ffffff', borderColor: '#94a3b8' },
+          handleStyle: { color: (dark ? '#18181b' : '#ffffff'), borderColor: '#94a3b8' },
           moveHandleSize: 5,
-          moveHandleStyle: { color: '#cbd5e1' },
-          emphasis: { moveHandleStyle: { color: '#94a3b8' }, handleStyle: { borderColor: '#475569' } },
+          moveHandleStyle: { color: (dark ? '#52525b' : '#cbd5e1') },
+          emphasis: { moveHandleStyle: { color: '#94a3b8' }, handleStyle: { borderColor: (dark ? '#d4d4d8' : '#475569') } },
           brushSelect: false,
-          textStyle: { color: '#64748b', fontSize: 10, fontFamily: MONO },
+          textStyle: { color: (dark ? '#a1a1aa' : '#64748b'), fontSize: 10 * fontScale, fontFamily: MONO },
           labelFormatter: (v: number) => fmtDate(v, false),
         },
       ],
@@ -301,7 +305,7 @@ export function WasteTimeline({
     };
     chart.setOption(option, true);
     setView(range);
-  }, [meta, series, parsed]);
+  }, [meta, series, parsed, dark, fontScale, ACTUAL_COLOR, EXPECTED_COLOR]);
 
   useEffect(() => {
     chartRef.current?.setOption({ series: [{ id: 'actual', markArea: { silent: true, data: markAreaData(parsed, selectedId) } }] });

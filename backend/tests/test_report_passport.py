@@ -62,7 +62,7 @@ def test_full_passport_is_one_page_pdf(full):
 def test_key_strings_present(full):
     raw = render_passport_pdf(full, compress=False).decode("latin-1")
     for needle in (
-        "CARBON PASSPORT", "Sample Forgings Pvt Ltd", "CT-2018-DEMO-0001", "2025-12-17",
+        "CARBON PASSPORT", "TonneTrace Carbon Passport", "Sample Forgings Pvt Ltd", "CT-2018-DEMO-0001", "2025-12-17",
         "Scope 1", "Scope 2", "CEA CO2 Baseline Database v22.0", "CEA V22.0", "IPCC 2006",
         "0.675 tCO2/MWh", "2.68 kg CO2/litre", "SDG 9.4.1 proxy", "INR 30.00 lakh/month",
         "1,882.0", "1,823.2", "ILLUSTRATIVE CBAM", "AFTER SIMULATED FIX", "MODEL ESTIMATE",
