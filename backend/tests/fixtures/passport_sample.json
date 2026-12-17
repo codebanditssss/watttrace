@@ -1,0 +1,140 @@
+{
+  "passport_id": "CT-2018-DEMO-0001",
+  "issued_on": "2025-12-17",
+  "plant": {
+    "name": "Sample Forgings Pvt Ltd (demo)",
+    "location": "Pune, Maharashtra",
+    "product": "Forged steel components",
+    "state": "MH"
+  },
+  "period": {
+    "start": "2018-01-01T00:00:00",
+    "end": "2018-12-31T23:45:00",
+    "days": 365,
+    "months": 11.99
+  },
+  "data_source": "UCI Steel Industry Energy Consumption dataset (demo preset), 35,040 readings at 15-minute intervals; synthetic sample diesel log and production sheet",
+  "data_notes": [
+    "Load profile: UCI Steel Industry Energy Consumption dataset (id 851, CC BY 4.0), 35,040 readings at 15-minute intervals from a steel plant in Gwangyang, South Korea.",
+    "The Indian tariff and the CEA grid factor are an overlay: 'if this load profile ran in India'.",
+    "The diesel log and production sheet are labelled synthetic samples, not measurements.",
+    "The dataset's own CO2 column is ignored; emissions are computed as kWh x grid factor."
+  ],
+  "factors": {
+    "grid": {
+      "value": 0.675,
+      "unit": "tCO2/MWh",
+      "source": "CEA CO2 Baseline Database v22.0 (FY2025-26 weighted average)",
+      "pill": "CEA v22.0"
+    },
+    "diesel": {
+      "value": 2.68,
+      "unit": "kg CO2/litre",
+      "source": "IPCC 2006 Guidelines defaults for gas/diesel oil (74.1 kg CO2/GJ, NCV 43 GJ/t, density ~0.84 kg/L)"
+    }
+  },
+  "scope_table": [
+    {
+      "scope": "Scope 1",
+      "source": "DG set diesel (direct combustion)",
+      "activity": "912.0 litres/month x 2.68 kg CO2/litre",
+      "monthly_tco2": 2.4442,
+      "tco2_per_tonne": 0.024,
+      "after_monthly_tco2": 1.2221,
+      "after_tco2_per_tonne": 0.012
+    },
+    {
+      "scope": "Scope 2",
+      "source": "Grid electricity (purchased)",
+      "activity": "80,024.0 kWh/month x 0.675 tCO2/MWh",
+      "monthly_tco2": 54.0162,
+      "tco2_per_tonne": 0.5296,
+      "after_monthly_tco2": 53.4735,
+      "after_tco2_per_tonne": 0.5242
+    }
+  ],
+  "totals": {
+    "before": {
+      "tco2_per_tonne": 0.5535,
+      "kwh_per_tonne": 815.8431,
+      "monthly_tco2": 56.4604,
+      "monthly_tonnes": 102.0
+    },
+    "after": {
+      "tco2_per_tonne": 0.5362,
+      "kwh_per_tonne": 792.3137,
+      "monthly_tco2": 54.6956,
+      "monthly_tonnes": 102.0
+    }
+  },
+  "sdg": {
+    "target": "SDG 9.4",
+    "indicator": "9.4.1 proxy: CO2 emission per unit of value added (kg CO2 per lakh INR of value added)",
+    "value_added_lakh_per_month": 30.0,
+    "before_kgco2_per_lakh_va": 1882.012,
+    "after_kgco2_per_lakh_va": 1823.186
+  },
+  "simulation": {
+    "label": "Solar-window shift + APFC panel + DG cut",
+    "params": {
+      "state": "MH",
+      "shift_pct": 30,
+      "pf_target": 0.99,
+      "dg_cut_pct": 50,
+      "waste_recovery_pct": 50
+    },
+    "monthly_saving_inr": 124500,
+    "tariff_name": "Maharashtra (MSEDCL HT Industrial)"
+  },
+  "cbam": {
+    "label": "Illustrative",
+    "year": 2026,
+    "markup_pct": 10,
+    "default_tco2_per_t": 4.91,
+    "default_with_markup_tco2_per_t": 5.401,
+    "markups": [
+      {
+        "year": 2026,
+        "pct": 10,
+        "value_tco2_per_t": 5.401
+      },
+      {
+        "year": 2027,
+        "pct": 20,
+        "value_tco2_per_t": 5.892
+      },
+      {
+        "year": 2028,
+        "pct": 30,
+        "value_tco2_per_t": 6.383
+      }
+    ],
+    "actual_tco2_per_t": 4.294,
+    "actual_breakdown": {
+      "precursor_tco2_per_t": 4.27,
+      "own_direct_tco2_per_t": 0.024
+    },
+    "own_indirect_tco2_per_t": 0.5296,
+    "gap_tco2_per_t": 1.107,
+    "ets_price_eur": 82.32,
+    "eur_inr": 98.58,
+    "illustrative_saving_inr_per_tonne": 8984,
+    "notes": [
+      "Illustrative only. The default value is the EU default for goods from India under Implementing Regulation (EU) 2025/2621 (shipped value: CN 7326, other articles of iron or steel), corroborated by secondary reproductions of Annex I because the EUR-Lex text could not be re-verified directly. Replace it with the published value for your own CN code and country of origin before using it.",
+      "For iron, steel and aluminium, CBAM counts direct emissions, so your Scope 2 (grid electricity) figure is shown separately and is not counted in this comparison. Verify this for your product before relying on it.",
+      "The precursor (purchased steel) figure is a user input; the shipped value is the India default for CN 7207 semi-finished steel from the same regulation. Use the embedded-emissions value from your steel supplier when you have it.",
+      "The carbon price is the published CBAM certificate price for Q3 2026 (European Commission, DG TAXUD) and the exchange rate is the ECB euro reference rate of 16 Dec 2026. The mark-up on default values is taken as 10% in 2026, 20% in 2027, 30% from 2028. This is not a compliance calculation and not a statement of CBAM liability."
+    ]
+  },
+  "methodology": [
+    "Scope 1 = DG diesel litres x diesel emission factor. Scope 2 = grid kWh x grid emission factor. Scope 3 is not assessed.",
+    "Per-tonne figures divide monthly emissions by monthly tonnes produced. kWh per tonne counts grid kWh plus DG generation at 3.5 kWh per litre.",
+    "SDG 9.4.1 proxy = monthly tCO2 x 1000 / value added in lakh INR per month, using the value-added figure supplied by the plant.",
+    "'After simulated fix' figures come from the CarbonTrace what-if simulator applied to the same interval data (model estimate)."
+  ],
+  "disclaimers": [
+    "These figures are model estimates on the supplied data, not a certified or verified statement.",
+    "Tariff figures use an illustrative tariff preset; verify against the current SERC tariff order.",
+    "The CBAM comparison is illustrative and is not a compliance calculation."
+  ]
+}
