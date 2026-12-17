@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "compiled": "2026-12-17",
+    "purpose": "Real, sourced values to replace CarbonTrace placeholders (tariffs, grid EF, CBAM, diesel, production benchmarks)",
+    "confidence_levels": ["verified from primary source", "from secondary source", "not found"]
+  },
+  "tariffs": {
+    "MH": {
+      "order": "MERC Order, Case No. 75 of 2025 (review of MYT Order Case No. 217 of 2024), dated 25 March 2026; tariff for FY 2026-27 effective from 1 April 2026",
+      "regulator": "Maharashtra Electricity Regulatory Commission (MERC)",
+      "discom": "MSEDCL (Mahavitaran); HT I(A) HT - Industry",
+      "source_title": "MERC Order - Case No. 75 of 2025 (Tariff Order dated 25th March 2026), Annexure II: Category-wise Tariff, and Table 8 (Revised ToD Tariff)",
+      "source_url": "https://www.mahadiscom.in/wp-content/uploads/2026/07/Tariff-Order_Case-No.-75-of-2025-dated-25th-March-2026.pdf",
+      "effective_date": "2026-04-01",
+      "billing_basis": {"value": "kVAh", "confidence": "verified from primary source", "note": "kVAh billing for all HT consumers since 1 April 2020 (paras 4.6.14-4.6.15). Quoted: 'kVAh billing provides inbuilt incentive which automatically takes care of power factor incentive and disincentive' (para 4.6.9) - no separate PF penalty/incentive."},
+      "energy_charge_inr_per_kvah": {"value": 8.44, "confidence": "verified from primary source", "note": "Annexure II, Summary of HT Tariff for FY 2026-27: 'HT I (A) HT - Industry Rs/kVA/mth 650 8.44 - 8.44' (EHV) and '650 8.44 0.81 9.25' (HT sub-total with wheeling)."},
+      "demand_charge_inr_per_kva_month": {"value": 650, "confidence": "verified from primary source"},
+      "wheeling_charge_inr_per_kvah": {"value": 0.81, "confidence": "verified from primary source", "note": "Applies to HT voltage (33/22/11 kV). EHV (66 kV and above) pays no wheeling charge; total variable charge 9.25 Rs/kVAh at HT."},
+      "tod": [
+        {"slot": "00:00-06:00", "adjustment": "0%", "confidence": "verified from primary source", "note": "Review order removed the earlier night rebate (paras 18.13-18.14)."},
+        {"slot": "06:00-09:00", "adjustment": "0%", "confidence": "verified from primary source"},
+        {"slot": "09:00-17:00 (solar hours)", "adjustment": "-15% (April-September), -25% (October-March) of energy charge", "confidence": "verified from primary source", "note": "FY 2026-27 values; steps to -20%/-30% from FY 2027-28 (footnote to Table 8)."},
+        {"slot": "17:00-24:00 (peak hours)", "adjustment": "+25% of energy charge for LT/HT Industrial & Commercial; +20% for other eligible categories", "confidence": "verified from primary source", "note": "Table 8 shows '+20%#'; MYT press note Note-1/Note-3: '*ToD Charge for LT/HT Industrial & Commercial Category is 25%' and 'Only for LT & HT Industrial & Commercial, +25% ToD charges are proposed during Peak Hours (17.00 hrs to 24.00 hrs)'. Press note: https://merc.gov.in/wp-content/uploads/2025/03/Press-Note_MSEDCL-MYT-Order_English.pdf"}
+      ],
+      "power_factor": {"value": "no separate penalty/incentive (handled through kVAh billing)", "confidence": "verified from primary source"},
+      "other_charges": {"value": "Fuel Adjustment Charge (FAC) monthly; electricity duty extra (~7.5% for industry per secondary trackers)", "confidence": "from secondary source", "note": "FAC mechanism confirmed in the order (section 4.12); duty rate from thediscombill.com, not verified in the order."},
+      "slab_for_650kva_80k_kwh": {"value": "HT I(A) is a flat tariff, no slabs; demand 650 kVA x Rs 650 = Rs 4,22,500/month; energy billed on kVAh", "confidence": "verified from primary source"}
+    },
+    "TN": {
+      "order": "TNERC Suo-motu Order No. 7 of 2026 dated 07-12-2026, 'Determination of Tariff for Distribution for FY 2026-27', effective retrospectively from 1 July 2026 (rates unchanged from T.O. No. 6 of 2025)",
+      "regulator": "Tamil Nadu Electricity Regulatory Commission (TNERC)",
+      "discom": "TNPDCL (TANGEDCO successor); High Tension Tariff I (Industries, Factories, IT Services)",
+      "source_title": "Tamil Nadu Power Distribution Corporation Ltd. (TNPDCL) Tariff Order, 2026 - TNERC T.O. No. 7 of 2026, Dt. 07-12-2026",
+      "source_url": "https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf",
+      "effective_date": "2026-07-01",
+      "billing_basis": {"value": "kWh", "confidence": "verified from primary source"},
+      "energy_charge_inr_per_kwh": {"value": 7.50, "confidence": "verified from primary source", "note": "Section 3.1.2: 'High Tension Tariff I: 608 [Demand Charge in Rs./kVA/month] 750 [Energy charge in Paise per kWh (Unit)]'."},
+      "demand_charge_inr_per_kva_month": {"value": 608, "confidence": "verified from primary source"},
+      "billable_demand": {"value": "maximum of recorded maximum demand or 90% of contracted demand; 15-minute integration period", "confidence": "verified from primary source", "note": "Paras 3.1.1.7-3.1.1.8."},
+      "tod": [
+        {"slot": "06:00-10:00 and 18:00-22:00 (peak)", "adjustment": "+25% on energy charges", "confidence": "verified from primary source", "note": "Para 3.1.1.9: 'All HT consumers except HT-IIA, HT-IV and HT-V shall be billed at 25% extra for FY 2022-23 to FY 2026-27 on the energy charges for the energy recorded during peak hours... 6.00 A.M to 10.00 A.M and evening 6.00 P.M to 10.00 P.M.'"},
+        {"slot": "22:00-05:00 (night)", "adjustment": "-5% on energy charges", "confidence": "verified from primary source", "note": "Para 3.1.1.10."}
+      ],
+      "solar_hour_rebate": {"value": "none", "confidence": "verified from primary source", "note": "No solar-hour rebate in the HT tariff provisions; only peak surcharge and night rebate."},
+      "power_factor": {"value": "threshold 0.90; 1% of current consumption charges per 0.01 reduction (0.90-0.85); 1.5% per 0.01 (0.85-0.75); 2% per 0.01 (below 0.75)", "confidence": "verified from primary source", "note": "Para 3.1.1.6 Low Power Factor Compensation."},
+      "slab_for_650kva_80k_kwh": {"value": "Flat tariff, no slabs; billable demand = max(650, 90% of contract demand) x Rs 608/kVA", "confidence": "verified from primary source"}
+    },
+    "GJ": {
+      "order": "GERC tariff orders dated 25 March 2026 (Case No. 2581 of 2025 for DGVCL, and parallel cases for MGVCL/PGVCL/UGVCL); Annexure: Tariff Schedule of Four State Owned DISCOMs, effective from 1 April 2026",
+      "regulator": "Gujarat Electricity Regulatory Commission (GERC)",
+      "discom": "DGVCL / MGVCL / PGVCL / UGVCL (uniform schedule); Rate HTP-I",
+      "source_title": "Annexure: Tariff Schedule of Four State Owned DISCOMs (DGVCL, MGVCL, PGVCL & UGVCL), effective from 1st April 2026 (March 2026)",
+      "source_url": "https://gercin.org/viewdocument/dGFyaWZmc2NoZWR1bGVfcGRmXzE3ODYwOTcyMjFfNzk2NA==",
+      "effective_date": "2026-04-01",
+      "billing_basis": {"value": "kWh", "confidence": "verified from primary source"},
+      "energy_charge_slabs": [
+        {"billing_demand": "up to 500 kVA", "inr_per_kwh": 4.00, "confidence": "verified from primary source"},
+        {"billing_demand": "above 500 kVA up to 2500 kVA", "inr_per_kwh": 4.20, "confidence": "verified from primary source"},
+        {"billing_demand": "above 2500 kVA", "inr_per_kwh": 4.30, "confidence": "verified from primary source"}
+      ],
+      "demand_charge_slabs": [
+        {"band": "first 500 kVA of billing demand", "inr_per_kva_month": 150, "confidence": "verified from primary source"},
+        {"band": "next 500 kVA of billing demand", "inr_per_kva_month": 260, "confidence": "verified from primary source"},
+        {"band": "billing demand above 1000 kVA", "inr_per_kva_month": 475, "confidence": "verified from primary source"},
+        {"band": "billing demand in excess of contract demand", "inr_per_kva_month": 555, "confidence": "verified from primary source"}
+      ],
+      "billable_demand": {"value": "highest of actual maximum demand, 85% of contract demand, 100 kVA; MD measured over 30/15 minutes", "confidence": "verified from primary source", "note": "Paras 11.4, 11.7."},
+      "tod": [
+        {"slot": "07:00-11:00 and 18:00-22:00 (peak)", "adjustment": "+45 paise per unit (billing demand up to 500 kVA); +85 paise per unit (above 500 kVA)", "confidence": "verified from primary source", "note": "Para 11.3 Time of Use Charges. Per-unit charge, not a percentage."},
+        {"slot": "11:00-17:00", "adjustment": "-60 paise per unit concession", "confidence": "verified from primary source", "note": "Para 11.10 Time of Use Discount (the solar-hours concession)."},
+        {"slot": "night", "adjustment": "none in HTP-I", "confidence": "verified from primary source", "note": "A separate HTP-IV category exists for units using electricity exclusively during night hours (22:00-06:00); not part of HTP-I."}
+      ],
+      "power_factor": {"value": "penalty 1% of energy charges per 1% drop in PF below 90% up to 85%, plus 2% per 1% drop below 85%; rebate 0.5% per 1% rise above 95%", "confidence": "verified from primary source", "note": "Paras 11.6.1-11.6.2. Note: per 1% (per percentage point), not per 0.01."},
+      "voltage_rebate": {"value": "1% (11/22 kV), 1.5% (33/66 kV), 2% (132 kV and above) on energy charges", "confidence": "verified from primary source", "note": "Para 11.9."},
+      "fppas": {"value": "base FPPAS Rs 2.45 per unit + variable 3.99% on energy charge + base FPPAS on demand charge, applicable from 1 July 2026 until further notice", "confidence": "from secondary source", "note": "Para 12 of the schedule: FPPAS applicable per GERC formula. Current rate per GUVNL letter GUVNL/COM/FPPAS/Q1/2026-27/1435 dated 03-09-2026 as quoted by checkelectricity.com; GUVNL FPPAS page (https://www.guvnl.com/guvnl_fpppa.html) lists an Oct-Dec 2026 circular, but that PDF is a scanned image and could not be read."},
+      "slab_for_650kva_80k_kwh": {"value": "650 kVA billing demand falls in the >500-2500 kVA energy slab (Rs 4.20/kWh) and pays 500x150 + 150x260 = Rs 1,14,000/month demand (blended Rs 175.4/kVA); peak ToU +85 paise/unit; solar concession -60 paise/unit", "confidence": "verified from primary source"}
+    }
+  },
+  "grid_emission_factor": {
+    "source_title": "CO2 Baseline Database for the Indian Power Sector, User Guide, Version 22.0 (August 2026), Central Electricity Authority, Ministry of Power",
+    "source_url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82",
+    "fy_2025_26_weighted_average": {"value": 0.675, "unit": "tCO2/MWh", "confidence": "verified from primary source", "note": "Table S (User Guide p.6): 'Weighted average emission factor, simple operating margin (OM), build margin (BM) and combined margin (CM) of the Indian Grid for FY 2025-26 (adjusted for cross-border electricity transfers) (including RES & Captive power injection into grid), in tCO2/MWh - Average 0.675, OM 0.963, BM 0.446, CM 0.705'. Computed as 1189.04 MT / 1761.28 BU = 0.675 tCO2/MWh."},
+    "fy_2024_25_weighted_average": {"value": 0.710, "unit": "tCO2/MWh", "confidence": "verified from primary source", "note": "Table B, Appendix C: values for FY 2021-22 to 2025-26 including cross-border electricity transfers: 0.711, 0.716, 0.727, 0.710, 0.675."},
+    "fy_2023_24_weighted_average": {"value": 0.727, "unit": "tCO2/MWh", "confidence": "verified from primary source", "note": "Same Table B. All three values used in config.py (0.675 / 0.710 / 0.727) verified in the primary document."}
+  },
+  "cbam": {
+    "regulation": "Commission Implementing Regulation (EU) 2025/2621 of 16 December 2025 laying down default values for the definitive CBAM period (OJ L, 31.12.2025), corrected by Commission Implementing Regulation (EU) 2026/1740 (OJ L, 31.7.2026)",
+    "regulation_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32025R2621",
+    "eur_lex_access": "EUR-Lex blocked automated retrieval (HTTP 202 bot challenge, empty body, tried twice). Values below are from secondary tools that reproduce the regulation's Annex I tables verbatim (EPDlogy, SustainMetrics, CBAMfix), each citing IR (EU) 2025/2621 as amended by 2026/1740.",
+    "default_values_india": [
+      {"cn": "7326 (all subheadings incl. 7326 11 00 forged articles)", "total_tco2e_per_t": 4.910, "direct": 4.910, "indirect": "n/a", "confidence": "from secondary source", "source_url": "https://cbamfix.eu/en/cbam/cn-codes/7326", "note": "India column identical across 7326 subheadings in CBAMfix table (values per IR 2025/2621 as amended by 2026/1740, column 'total')."},
+      {"cn": "7318 15 (threaded screws and bolts)", "total_tco2e_per_t": 5.72, "direct": 5.72, "indirect": "n/a", "confidence": "from secondary source", "source_url": "https://www.sustainmetrics.net/cbam/defaults/india"},
+      {"cn": "7318 16 (nuts) / 7318 22 00 (washers)", "total_tco2e_per_t": 5.14, "direct": 5.14, "indirect": "n/a", "confidence": "from secondary source", "source_url": "https://epdlogy.com/cbam-default-values-by-country/india"},
+      {"cn": "7318 (stainless screws 7318 12 10, 7318 14 10)", "total_tco2e_per_t": 5.77, "direct": 5.77, "indirect": "n/a", "confidence": "from secondary source"},
+      {"cn": "7318 (most other subheadings: coach screws 7318 11, wood/other screws, hooks, rivets 7318 23 00 = 4.28)", "total_tco2e_per_t": 4.27, "direct": 4.27, "indirect": "n/a", "confidence": "from secondary source"},
+      {"cn": "7228 (alloy-steel bars)", "total_tco2e_per_t": 7.30, "forged_variant": 7.35, "direct": 7.30, "indirect": "n/a", "confidence": "from secondary source", "source_url": "https://epdlogy.com/cbam-default-values-by-country/india", "note": "7.35 for forged variants (e.g. 7228 10 50, 7228 40); route (F)."},
+      {"cn": "7214 (non-alloy bars/rods)", "total_tco2e_per_t": 4.27, "forged_variant": 4.32, "direct": 4.27, "indirect": "n/a", "confidence": "from secondary source", "note": "7214 10 00 forged = 4.32."},
+      {"cn": "7207 (semi-finished)", "total_tco2e_per_t": 4.27, "forged_variant": 4.32, "direct": 4.27, "indirect": "n/a", "confidence": "from secondary source", "note": "Rolled/continuous-cast = 4.27; forged semis (e.g. 7207 11 90) = 4.32."},
+      {"cn": "7208 (hot-rolled flat)", "total_tco2e_per_t": 4.28, "direct": 4.28, "indirect": "n/a", "confidence": "from secondary source"},
+      {"cn": "7206 (ingots, precursor)", "total_tco2e_per_t": 2.64, "direct": 2.64, "indirect": "n/a", "confidence": "from secondary source"}
+    ],
+    "markup_schedule": {"value": {"2026": "10%", "2027": "20%", "2028_onwards": "30%"}, "confidence": "from secondary source", "note": "Confirmed by multiple independent secondary sources quoting IR (EU) 2025/2621 (cbamguide.com, sustainmetrics.net 2026/2027/2028+ columns, greensutra.in). Fertilisers stay at 1%. SustainMetrics columns show e.g. 7208 India: 4.28 base -> 4.708 / 5.136 / 5.564 with mark-up."},
+    "iron_steel_direct_only": {"value": true, "confidence": "from secondary source", "note": "Indirect column is 'n/a' for every iron and steel row ('Not applicable is the Commission's own entry, most commonly for iron and steel products' - sustainmetrics.net)."},
+    "cn_7325_cast_articles": {"value": "not covered by CBAM", "confidence": "from secondary source", "note": "Heading 7325 is absent from Annex I of Regulation (EU) 2023/956 (goods list jumps 7311 -> 7318 -> 7326; cbamguide.com goods list reproducing Annex I). No default value exists because the goods are out of scope."},
+    "certificate_price": [
+      {"quarter": "Q1 2026", "price_eur": 75.36, "published": "2026-04-07", "confidence": "verified from primary source"},
+      {"quarter": "Q2 2026", "price_eur": 75.28, "published": "2026-07-06", "confidence": "verified from primary source"},
+      {"quarter": "Q3 2026", "price_eur": 82.32, "published": "2026-10-05", "confidence": "verified from primary source"},
+      {"quarter": "Q4 2026", "price_eur": null, "published": "due 2027-01-04", "confidence": "not found"}
+    ],
+    "certificate_price_source": "European Commission, DG TAXUD, 'Price of CBAM certificates' page (https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en), table 'CBAM Certificate price' read on 2026-12-17. Price = weighted average of EU ETS auction clearing prices over the quarter.",
+    "eur_inr": {"value": 98.5785, "as_of": "2026-12-16", "confidence": "verified from primary source", "source_url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", "note": "ECB euro foreign exchange reference rate, INR per 1 EUR. The 15 December 2026 PDF (eurofxref.pdf) showed 98.7385."}
+  },
+  "diesel": {
+    "retail_price_pune": {"value": 98.55, "unit": "INR per litre", "as_of": "2026-12-09", "confidence": "from secondary source", "source_url": "https://www.goodreturns.in/diesel-price-in-pune.html", "note": "Price steady around Rs 98.55-98.68/L for months (NDTV shows Rs 98.68 on 15 Dec 2026). IOCL/PPAC daily price page could not be fetched; trackers are secondary."},
+    "emission_factor": {"value": 74.1, "unit": "kg CO2/GJ (gas/diesel oil, IPCC 2006 default)", "confidence": "from secondary source", "note": "2006 IPCC Guidelines Vol 2 Ch 2 Table 2.2 default for gas/diesel oil, quoted by carbonneeti.com and the WBCSD Cement CSI CO2 Protocol constants page (https://www.cement-co2-protocol.org/v3/Content/Internet_Manual/constants.htm: 'diesel oil kg CO2/GJ 74,1'). The IPCC PDF itself returned HTTP 403. The app's 2.68 kg CO2/L = 74.1 kg/GJ x 43 GJ/t x 0.84 kg/L / 1000 is a correct derivation from this default."},
+    "dg_yield_kwh_per_litre": {"value": "3.3-5.0 kWh/L typical (0.20-0.30 L/kWh specific fuel consumption); 3.5 kWh/L used by the app sits inside this range", "confidence": "from secondary source", "source_url": "https://asogenset.com/diesel-generator-fuel-consumption-chart-real-world-examples/", "note": "Multiple genset engineering references give SFC 0.2-0.3 L/kWh under normal load; 0.286 L/kWh = 3.5 kWh/L is a mid-range, slightly conservative value for a well-loaded set. No Indian government source found; CPCB documents regulate emissions, not fuel yield."}
+  },
+  "production_benchmarks": {
+    "pune_forging_cluster": {
+      "source_title": "Cluster Profile Report: Pune Forging Cluster (TERI, prepared for SIDBI under the WB-GEF-SIDBI project 'Financing Energy Efficiency at MSMEs'); SAMEEKSHA/BEE dissemination",
+      "source_url": "https://www.sidbi.in/uploads/posts/Cluster-Profile-Report---Pune-(Forging)-Cluster.pdf",
+      "induction_furnace_sec": {"value": "450-500 kWh/tonne", "confidence": "verified from primary source", "note": "'Specific electricity consumption for these furnaces are about 450-500 kWh/tonne' (induction billet heaters, 100-500 kg/hr, 50-300 kW connected)."},
+      "gas_furnace_consumption": {"value": "100-150 scm/tonne (forging), 50-80 scm/tonne (heat treatment)", "confidence": "verified from primary source"},
+      "oil_furnace_consumption": {"value": "100-200 litre/tonne (forging), 60-80 litre/tonne (heat treatment)", "confidence": "verified from primary source"}
+    },
+    "ludhiana_forging_cluster": {
+      "source_title": "Cluster Profile: Ludhiana forging industries (TERI, 2016, TERI-SDC Partnership: Scaling up Energy Efficient Technologies in Small Enterprises); SAMEEKSHA/BEE dissemination",
+      "source_url": "https://sameeeksha.org/pdf/clusterprofile/Ludhiana-Forging-Punjab.pdf",
+      "furnace_oil_sec": {"value": "100-170 litre/tonne (micro units 150-170, medium units 100-130)", "confidence": "verified from primary source"},
+      "induction_sec": {"value": "400-500 kWh/tonne (0.04 toe/tonne vs 0.15 toe/tonne for FO-fired)", "confidence": "verified from primary source"},
+      "dg_share": {"value": "all units have DG sets but diesel share in total energy is negligible/marginal", "confidence": "verified from primary source", "note": "Quoted: 'All forging units have diesel generator sets, which they run to meet emergency demand in the unit during unscheduled outages, though the consumption of diesel is marginal in total energy consumption.'"}
+    },
+    "note": "Demo plant figures (~783 kWh/tonne grid electricity for a Pune forging unit) are consistent with these ranges: 450-500 kWh/t for induction heating alone, plus presses, hammers, compressors, heat treatment and auxiliaries."
+  },
+  "open_datasets": {
+    "verdict": "not found: no openly downloadable real dataset combines interval/daily plant electricity use WITH production tonnage (and diesel) for a steel/forging/casting/metals plant",
+    "candidates_checked": [
+      {"name": "Steel Industry Energy Consumption (UCI id 851; also Mendeley vts7r3mx79 and Zenodo 17699076)", "url": "https://data.mendeley.com/datasets/vts7r3mx79/1", "licence": "CC BY 4.0", "columns": "15-min kWh, lagging/leading kvarh, CO2 (ppm-based), PF, NSM, week status, day of week, load type", "production": false, "note": "Already used by the app. No production or diesel columns."},
+      {"name": "An Open Industrial Energy Dataset with Asset-Level Measurements (MDPI Data 11(5):101, 2026)", "url": "https://www.mdpi.com/2306-5729/11/5/101", "licence": "open (MDPI Data, CC BY)", "columns": "43 assets, 15-min aggregates, 1,039,873 windows, 2.96 GWh, medium-scale manufacturing facility", "production": false, "note": "Real industrial electrical data, but no production tonnage or fuel columns."},
+      {"name": "Hourly Energy consumption in industrial site (IEEE DataPort)", "url": "https://ieee-dataport.org/documents/hourly-energy-consumption-industrial-site", "licence": "IEEE DataPort (login typically required)", "columns": "energy, functioning hours, production KPI per stage of an open-pit mine", "production": "partial (mine KPI, not metal tonnage)", "note": "Mining, not steel/forging; gated download."},
+      {"name": "ElectricityLoadDiagrams20112014 (UCI/Zenodo 4656141)", "url": "https://zenodo.org/records/4656141", "licence": "open", "columns": "15-min kW for 370 clients", "production": false},
+      {"name": "Synthetic hourly electricity load data for paper and food industries (ScienceDirect/Data in Brief)", "url": "https://www.sciencedirect.com/science/article/pii/S2352340921001876", "licence": "open", "columns": "synthetic load profiles", "production": false, "note": "Synthetic anyway."}
+    ],
+    "recommendation": "Keep the UCI steel load profile as the real anchor. Replace the synthetic production sheet with figures anchored to the SAMEEKSHA/TERI cluster SEC ranges (450-500 kWh/t induction + auxiliaries) and keep the 'Synthetic sample' honesty label on diesel/production, since no real combined dataset exists."
+  }
+}
