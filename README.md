@@ -309,8 +309,10 @@ Direct uvicorn commands require `--env-file .env` to load it.
 | `CARBONTRACE_LLM_BASE_URL` | `https://api.openai.com/v1` | Optional OpenAI-compatible API base. |
 | `CARBONTRACE_LLM_MODEL` | `gpt-4o-mini` | Optional model name. |
 
-- Servers bind to loopback by default. There is **no authentication or tenant
-  isolation**: do not expose this demo directly to the internet.
+- Development servers bind to loopback and have no authentication. Do not expose
+  `app.main:app` directly to the internet. The deployment entry point
+  `app.deploy:app` requires server-side HTTP Basic authentication over HTTPS.
+  This is shared access for one trusted group, not separate user accounts or tenant isolation.
 - The default offline flow processes data locally. Enabling an external LLM sends
   computed plant facts and questions to that provider; get permission first.
 - Never put API keys in `VITE_*` variables: those values can enter browser bundles.
@@ -319,6 +321,19 @@ Direct uvicorn commands require `--env-file .env` to load it.
   published example report in `examples/` contains only disclosed demonstration data.
 - Back up both the SQLite database and `backend/data/uploads/` if you need to
   preserve uploaded sessions; changing `CARBONTRACE_DB` does not move CSV storage.
+
+## Protected free deployment
+
+See [deployment instructions](docs/DEPLOYMENT.md). The root `render.yaml` defines
+one **free** Docker web service, serving both frontend and API on one origin.
+Render generates a random access password. Every page, API route and static asset
+requires it; only the minimal `/healthz` probe is public. Missing credentials
+prevent the deployment entry point from starting.
+
+Free Render hosting sleeps after inactivity and loses uploads, SQLite sessions
+and saved simulations on sleep/restart/redeploy. Download reports before leaving.
+It is a temporary shared workspace, not durable production storage. The optional
+device-local profile does not replace the server access password.
 
 ## Troubleshooting
 

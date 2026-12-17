@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: tonnetrace
+    runtime: docker
+    plan: free
+    branch: main
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: TONNETRACE_AUTH_USER
+        value: owner
+      - key: TONNETRACE_AUTH_PASSWORD
+        generateValue: true
